@@ -41,7 +41,11 @@ def sel(k, vh):
     s = s.replace('{{ERGA}}', ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-r style="--i:{n%3}"><div class="ei"><img src="{a}erga/{i}-t.webp" width="800" height="1920" loading="lazy" alt="Η ιστοσελίδα {o}"></div><h3>{o}</h3><p>{x}. {y}.</p></a>' for n, (i, o, u, x, y) in enumerate(ERGA)))
     s = s.replace('{{FAQ}}', ''.join(f'<details name="faq"><summary>{q}</summary><p>{w}</p></details>' for q, w in FAQ))
     s = re.sub(r'\{\{u:([\w-]+)\}\}', lambda m: url(m[1], b), s).replace('{{a}}', a)
-    nav = ''.join(f'<a href="{url(x, b)}">{SEL[x][2]}</a>' for x in ('istoselides', 'rantevou', 'seo-geo', 'ananeosi', 'erga', 'times'))
+    if exei('istoselides'):
+        nav = ''.join(f'<a href="{url(x, b)}">{SEL[x][2]}</a>' for x in ('istoselides', 'rantevou', 'seo-geo', 'ananeosi', 'erga', 'times'))
+    else:  # ως να χτιστούν οι υποσελίδες: ένα στοιχείο ανά τμήμα της αρχικής
+        nav = ''.join(f'<a href="{x}">{y}</a>' for x, y in (('#diaxeirisi', 'Διαχείριση'), ('#erga', 'Έργα'), ('#lyseis', 'Υπηρεσίες'), ('#times', 'Τιμές'), ('#erotiseis', 'Ερωτήσεις')))
+    s = s.replace('{{AITIMA}}', f'<a class="k k1" href="{url("epikoinonia", b)}">Ζητήστε προσφορά</a>' if exei('epikoinonia') else f'<a class="k k1" href="mailto:{EMAIL}?subject=%CE%91%CE%AF%CF%84%CE%B7%CE%BC%CE%B1%20%CF%80%CF%81%CE%BF%CF%83%CF%86%CE%BF%CF%81%CE%AC%CF%82">Στείλτε μας email</a>')
     org = {'@type': ['Organization', 'ProfessionalService'], '@id': DOM+'/#org', 'name': 'Selidio', 'alternateName': ['Σελίδιο', 'Selidio Designs'], 'url': DOM+'/', 'logo': DOM+'/assets/sima/app-512.png', 'image': DOM+'/assets/og.jpg', 'telephone': TIL, 'email': EMAIL, 'priceRange': 'από 450 €',
            'areaServed': [{'@type': 'Country', 'name': 'Ελλάδα'}, {'@type': 'Place', 'name': 'Ευρωπαϊκή Ένωση'}], 'address': {'@type': 'PostalAddress', 'addressLocality': 'Αθήνα', 'addressCountry': 'GR'}}
     ld = {'@context': 'https://schema.org', '@graph': [org, {'@type': 'WebSite', '@id': DOM+'/#site', 'url': DOM+'/', 'name': 'Selidio', 'inLanguage': 'el', 'publisher': {'@id': DOM+'/#org'}},
