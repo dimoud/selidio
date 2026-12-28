@@ -26,7 +26,6 @@ ERGA = {
  'expertease': ('expertease.eu', 'https://expertease.eu/', '[[Μηχανολογικός σχεδιασμός||Mechanical design]]'),
  'kratisi': ('[[Κομμωτήριο Γιάννης||Giannis Hair Salon]]', 'https://expertease.eu/giannis_haircut/kratisi/', ''),
  'opsis': ('[[ΟΨΙΣ||OPSIS]]', 'https://expertease.eu/opsis/', '[[Πρόγραμμα σχεδίασης οχημάτων||Vehicle drawing software]]')}
-YPS = {'opsis': 2880}
 def L(s, en): return re.sub(r'\[\[(.*?)\|\|(.*?)\]\]', lambda m: m[2 if en else 1], s, flags=re.S)
 def part(k): return (R/f'src/_{k}.html').read_text().rstrip()
 LW, LH = (round(float(x)) for x in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', (R/'assets/sima/selidio-orizontio-anoixto.svg').read_text()).groups())
@@ -34,14 +33,9 @@ LOGO = lambda n, a: f'<img src="{a}sima/selidio-orizontio-{n}.svg" width="{LW}" 
 
 def ypografi():
     return part('ypografi').replace('{{ETOS}}', ETOS)
-def ergo(k, a, extra=''):
-    o, u, x = ERGA[k]; h = YPS.get(k, 3120)
-    return (f'<article class="er-r"><a class="er-p" href="{u}" target="_blank" rel="noopener" aria-label="[[Άνοιγμα||Open]] {o}"><span class="pa"><span class="pa-m" aria-hidden="true"><i></i><i></i><i></i><span>{o}</span></span>'
-            f'<span class="pa-o"><img src="{a}erga/{k}-t.webp" width="1200" height="{h}" loading="lazy" decoding="async" alt="[[Η ιστοσελίδα||The website]] {o}"></span></span></a>'
-            f'<div class="er-t"><h2>{o}</h2><p>{x}</p>{extra}<a class="op" href="{u}" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">[[Άνοιγμα||Open]]{VL}</a></div></article>')
 def fyllo(i, k, a):
-    o, u, _ = ERGA[k]
-    return (f'<div class="fl fl-i" style="--i:{i}"><picture><source media="(max-width:700px)" srcset="{a}erga/{k}-k.webp" width="800" height="1680"><img src="{a}erga/{k}-f.webp" width="2000" height="1125" loading="lazy" alt="[[Η ιστοσελίδα||The website]] {o}"></picture>'
+    o, u, x = ERGA[k]
+    return (f'<div class="fl fl-i" data-x="{x}"><picture><source media="(max-width:700px)" srcset="{a}erga/{k}-k.webp" width="800" height="1680"><img src="{a}erga/{k}-f.webp" width="2000" height="1125" loading="lazy" alt="[[Η ιστοσελίδα||The website]] {o}"></picture>'
             f'<a class="k k3 fl-n" href="{u}" target="_blank" rel="noopener">{o}{VL}</a></div>')
 AGK = {'erga': 'erga', 'times': 'times', 'epikoinonia': 'epikoinonia'}   # ενότητες της αρχικής, όχι χωριστές σελίδες
 def sx(pros, apo):   # σχετική διεύθυνση από φάκελο σε φάκελο
@@ -83,8 +77,7 @@ def poioi(en, ap):   # λωρίδα επαγγελμάτων· στα ελλην
 def selida(k, en, vh):
     p, tit, per, nm = SEL[k]['en' if en else 'el']; ap = p if k != 'x404' else None; b = '../'*p.count('/') if k != 'x404' else '/'; a = b+'assets/'; v = '?v='+vh; src = keim(k)
     for _ in range(3): src = re.sub(r'\{\{>(\w+)\}\}', lambda m: part(m[1]), src)
-    s = re.sub(r'\{\{FYLLO:(\d):(\w+)\}\}', lambda m: fyllo(int(m[1]), m[2], a), src)
-    s = re.sub(r'\{\{ERGO:(\w+)\}\}', lambda m: ergo(m[1], a), s); s = re.sub(r'\{\{ERGA:([\w,]+)\}\}', lambda m: ''.join(ergo(x, a) for x in m[1].split(',')), s)
+    s = re.sub(r'\{\{FYLLA:([\w,]+)\}\}', lambda m: ''.join(fyllo(i, k, a) for i, k in enumerate(m[1].split(','))), src)
     s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{POIOI}}', poioi(en, ap))
     s = s.replace('{{COOK}}', '[[Αν το επιτρέψετε, το Google Analytics βάζει cookies για να μετρά ποιες σελίδες διαβάζονται. Χωρίς την άδειά σας δεν φορτώνει. <button class="k k2" type="button" data-cc-reset>Αλλαγή επιλογής</button>||If you allow it, Google Analytics sets cookies to count which pages are read. Without your permission it does not load. <button class="k k2" type="button" data-cc-reset>Change your choice</button>]]' if GA_ID else '[[Η ιστοσελίδα δεν χρησιμοποιεί cookies.||This website does not use cookies.]]')
     if k not in ('arxiki', 'x404'):

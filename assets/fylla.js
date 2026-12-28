@@ -1,16 +1,16 @@
-/* Selidio · οι ιστοσελίδες είναι φύλλα.
-   Κάθε .fl είναι ζωντανό HTML μέσα στο παράθυρο .bi-s, που μένει στη θέση του όσο κυλά το .bi. Η κύλιση το ξεφυλλίζει: το ορατό τμήμα κόβεται με clip-path
-   στην ακμή του κυλίνδρου και ο καμβάς (WebGL2, χωρίς βιβλιοθήκη) ζωγραφίζει την πίσω όψη, το φως και τη σκιά.
+/* Selidio · καρουζέλ όπου οι ιστοσελίδες είναι φύλλα.
+   Κάθε .fl είναι ζωντανό HTML μέσα στο παράθυρο .bi-s. Το επάνω φύλλο γυρίζει και πηγαίνει τελευταίο, σε συνεχή κύκλο.
+   Το ορατό τμήμα κόβεται με clip-path στην ακμή του κυλίνδρου και ο καμβάς (WebGL2, χωρίς βιβλιοθήκη) ζωγραφίζει την πίσω όψη, το φως και τη σκιά.
    u = διεύθυνση προς τη γωνία, c = θέση τσακίσματος πάνω στη u, R = ακτίνα κυλίνδρου, d = p·u − c:
    d ≤ 0 επίπεδο · 0 < d < πR πάνω στον κύλινδρο · d ≥ πR αναδιπλωμένο.
-   Χωρίς WebGL ή με μειωμένη κίνηση οι ενότητες μένουν η μία κάτω από την άλλη.
-   SCRUB_OK: η κύλιση που γυρίζει το φύλλο ζητήθηκε ρητά (28/12/2026), με ορμή ώστε να μη «κυνηγά» το δάχτυλο. */
+   Χωρίς JavaScript ή με μειωμένη κίνηση οι σελίδες μένουν η μία κάτω από την άλλη. */
 (function(){
 'use strict';
 var d=document,rt=d.documentElement,bi=d.querySelector('.bi');
-function stat(){rt.classList.remove('kin')}
-if(!bi||!rt.classList.contains('kin')){stat();return}
-var pn=bi.querySelector('.bi-v'),v=bi.querySelector('.bi-s'),fs=[].slice.call(v.querySelectorAll('.fl')),N=fs.length,gon=v.querySelector('.gon'),cv,gl,ct,ap=/[?&]apli\b/.test(location.search);
+function stat(){bi&&bi.classList.remove('gyr')}
+if(!bi||!rt.classList.contains('kin'))return;
+bi.classList.add('gyr');
+var v=bi.querySelector('.bi-s'),fs=[].slice.call(v.querySelectorAll('.fl')),N=fs.length,gon=v.querySelector('.gon'),cv,gl,ct,ap=/[?&]apli\b/.test(location.search);
 /* Χωρίς κάρτα γραφικών ο Chrome τρέχει το WebGL στον επεξεργαστή (~20 καρέ/s). Εκεί το ίδιο φύλλο σχεδιάζεται με Canvas 2D. */
 function neos(){var x=d.createElement('canvas');x.className='bi-c';x.setAttribute('aria-hidden','true');return x}
 cv=neos();gl=!ap&&cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});
@@ -53,9 +53,8 @@ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMEN
 gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 gl.useProgram(P);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.LEQUAL);gl.frontFace(gl.CW)}
 
-var W,H,top,len,A0,REST,DP,FO=1500;
-function metra(){var b=v.getBoundingClientRect();W=b.width;H=b.height;top=bi.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(pn).top)||0);len=Math.max(1,bi.offsetHeight-pn.offsetHeight);
- DP=gl?Math.min(devicePixelRatio||1,W>1700?1.5:2):1;cv.width=Math.round(W*DP);cv.height=Math.round(H*DP);if(gl)gl.viewport(0,0,cv.width,cv.height);
+var W,H,A0,REST,DP,FO=1500;
+function metra(){var b=v.getBoundingClientRect();W=b.width;H=b.height;DP=gl?Math.min(devicePixelRatio||1,W>1700?1.5:2):1;cv.width=Math.round(W*DP);cv.height=Math.round(H*DP);if(gl)gl.viewport(0,0,cv.width,cv.height);
  var pl=W/H;A0=pl>1?.66:.98;REST=pl>1?.2:.16}
 function akt(t){return Math.min(W,H)*(.085+.075*Math.sin(Math.PI*Math.min(1,t)))*Math.min(1,.35+t*4)}
 function gonia(t){var R=akt(t),M=mx(A0),D=(M+R*3.7)*t,s=2*D-Math.PI*R,f=1+2*R/FO,x=W-Math.cos(A0)*s,y=H-Math.sin(A0)*s;return[W/2+(x-W/2)*f,H/2+(y-H/2)*f-R*.24]}
@@ -122,31 +121,31 @@ function aplo(c,R,u,kk,Ln,no){if(!pro)etoima();
  m=bas(-1);ct.transform(m[0],m[1],m[2],m[3],m[4],m[5]);ct.drawImage(zo,-K-XM,0);ct.restore();
  S(ct,P2);ct.strokeStyle='rgba(255,255,255,.8)';ct.lineWidth=1.6;ct.stroke()}
 
-/* κύλιση → πρόοδος με ορμή (κρίσιμη απόσβεση, χωρίς αναπήδηση) */
-var tp=0,cp=0,vp=0,rs=0,vr=0,rt0=0,pu=0,ho=0,vh=0,raf=0,la=0,kn=-1,see=true,tm=0;
-function stoxos(){var y=(scrollY-top)/len;tp=(y<0?0:y>1?1:y)*(N-1)}
-function fyl(k){if(k===kn)return;kn=k;fs.forEach(function(e,i){e.classList.toggle('kr',i<k||i>k+1);e.classList.toggle('en',i===k);if(i!==k)e.style.clipPath='none';if(i===k+1||i===k+2){var m=e.querySelector('img[loading=lazy]');if(m)m.loading='eager'}});gon.hidden=k>=N-1;v.dataset.k=k}
-function kare(now){raf=0;var dt=Math.min(.034,(now-la)/1000||.016);la=now;
- var w=9;vp+=(-2*w*vp-w*w*(cp-tp))*dt;cp+=vp*dt;if(Math.abs(vp)+Math.abs(cp-tp)<.0004){cp=tp;vp=0}
- w=3.4;vr+=(-2*w*vr-w*w*(rs-rt0))*dt;rs+=vr*dt;w=6;var h1=ho?.05:0;vh+=(-2*w*vh-w*w*(pu-h1))*dt;pu+=vh*dt;
- var k=Math.min(N-1,Math.floor(cp+1e-6)),s=cp-k,t,an=A0;fyl(k);
- if(k>=N-1)t=0;
- else if(k===0){var e=ss(s/.94);t=(rs+pu)*(1-e)+e;an=A0+.16*Math.sin(Math.PI*e)}
- else{var g=ss(s/.24),e2=ss((s-.24)/.7);t=.13*g*(1-e2)+(1-0)*e2;t=Math.max(t,.13*g);an=A0+.16*Math.sin(Math.PI*e2)}
- sxed(k,Math.min(1,t),an);if(s>.8&&fs[k+1])fs[k+1].classList.add('en');
- if(cp!==tp||Math.abs(vr)+Math.abs(rs-rt0)>.0004||Math.abs(vh)+Math.abs(pu-h1)>.0004)zita()}
-function zita(){if(!raf&&W){raf=requestAnimationFrame(kare)}}
+/* πρόοδος 0..1 του επάνω φύλλου, με ορμή (κρίσιμη απόσβεση, χωρίς αναπήδηση) */
+var cp=0,tp=0,vp=0,rs=0,vr=0,rt0=0,raf=0,la=0,see=false,tm=0,ex=0,bar=bi.querySelector('.adr a'),bx=bi.querySelector('.adr span'),fo=-1;
+function titlos(e){var l=e.querySelector('.fl-n');if(!bar||bar.href===l.href)return;bar.href=l.href;bar.innerHTML=l.innerHTML;bx.textContent=e.dataset.x||''}
+function seira(){fs.forEach(function(e,i){e.style.zIndex=N-i;e.classList.toggle('kr',i>1);if(i)e.style.clipPath='none';if(i<3||i===N-1){var m=e.querySelector('img');if(m.loading==='lazy'&&(see||i<2))m.loading='eager'}});titlos(fs[0])}
+function kare(now){raf=0;var dt=Math.min(.034,(now-la)/1000||.016),w=5.4;la=now;
+ vp+=(-2*w*vp-w*w*(cp-tp))*dt;cp+=vp*dt;w=3.4;vr+=(-2*w*vr-w*w*(rs-rt0))*dt;rs+=vr*dt;
+ if(tp===1&&cp>.985){fs.push(fs.shift());cp=tp=vp=rs=vr=0;seira();epomeno()}
+ else if(tp===0&&cp<.0015&&Math.abs(vp)<.002&&cp!==0){cp=vp=0;epomeno()}
+ var e=ss(cp);if(cp>.45&&tp===1)titlos(fs[1]);
+ sxed(0,Math.min(1,rs*(1-e)+e*1.02),A0+.16*Math.sin(Math.PI*e));
+ if(cp!==tp||Math.abs(vr)+Math.abs(rs-rt0)>.0004)zita()}
+function zita(){if(!raf&&W)raf=requestAnimationFrame(kare)}
 function arxi(){la=performance.now();zita()}
-addEventListener('scroll',function(){stoxos();if(cp!==tp&&!raf)arxi()},{passive:true});
-
-/* η γωνία ανασαίνει όσο ο επισκέπτης μένει στην πρώτη οθόνη */
-function anasa(){clearTimeout(tm);tm=setTimeout(function(){if(see&&!d.hidden&&tp<.02&&!ho){ho=1;arxi();setTimeout(function(){ho=0;arxi()},620)}anasa()},5200)}
-gon.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){ho=1;arxi()}});gon.addEventListener('pointerleave',function(){ho=0;arxi()});
-gon.addEventListener('click',function(){var k=Math.min(N-1,Math.floor(tp+.02)+1);scrollTo({top:top+len*k/(N-1)+1,behavior:'smooth'})});
-if(gl)cv.addEventListener('webglcontextlost',function(e){e.preventDefault();cancelAnimationFrame(raf);fs.forEach(function(f){f.style.clipPath='none';f.classList.remove('kr')});cv.remove();stat()});
-v.insertBefore(cv,gon);metra();stoxos();cp=tp;
-var de=/[?&]fyllo=/.test(location.search);
-(d.fonts&&d.fonts.ready||Promise.resolve()).then(function(){metra();stoxos();cp=tp;rt0=REST;if(de)rs=REST;arxi();anasa()});
-var rz;new ResizeObserver(function(){clearTimeout(rz);rz=setTimeout(function(){metra();rt0=REST;stoxos();cp=tp;arxi()},80)}).observe(v);
-new IntersectionObserver(function(l){see=l[0].isIntersecting}).observe(v);
+/* γυρίζει μόνο του όσο φαίνεται· το πάτημα στη γωνία ή το σύρσιμο το προχωρά */
+function epomeno(){clearTimeout(tm);if(see&&!d.hidden&&!(bar&&bar.matches(':focus-visible')))tm=setTimeout(function(){if(cp===0&&tp===0){tp=1;arxi()}},2600)}
+function pros(){if(cp!==0)return;clearTimeout(tm);tp=1;arxi()}
+function piso(){if(cp!==0)return;clearTimeout(tm);fs.unshift(fs.pop());cp=.98;tp=0;rs=vr=0;seira();arxi()}
+gon.addEventListener('click',function(e){e.stopPropagation();if(!ex)pros()});
+var px=null,py;v.addEventListener('pointerdown',function(e){px=e.clientX;py=e.clientY;ex=0});
+v.addEventListener('pointermove',function(e){if(px===null)return;var x=e.clientX-px;if(Math.abs(x)>34&&Math.abs(x)>Math.abs(e.clientY-py)*1.4){px=null;ex=1;x<0?pros():piso()}});
+addEventListener('pointerup',function(){px=null});v.addEventListener('pointercancel',function(){px=null});
+v.addEventListener('click',function(){if(ex){ex=0;return}open(fs[0].querySelector('.fl-n').href,'_blank','noopener')});v.addEventListener('dragstart',function(e){e.preventDefault()});
+if(gl)cv.addEventListener('webglcontextlost',function(e){e.preventDefault();clearTimeout(tm);cancelAnimationFrame(raf);fs.forEach(function(f){f.style.clipPath='none';f.classList.remove('kr')});cv.remove();stat()});
+v.insertBefore(cv,gon);metra();seira();
+var rz;new ResizeObserver(function(){clearTimeout(rz);rz=setTimeout(function(){metra();rt0=see?REST:0;arxi()},80)}).observe(v);
+new IntersectionObserver(function(l){see=l[0].isIntersecting;if(see){seira();rt0=REST;arxi();epomeno()}else{clearTimeout(tm);rt0=0;arxi()}},{threshold:.3}).observe(v);
+d.addEventListener('visibilitychange',epomeno);
 })();
