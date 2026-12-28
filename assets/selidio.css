@@ -133,7 +133,7 @@ section.e{padding:104px 0}.xa{background:var(--xarti)}
 .xr{fill:none;stroke:var(--navy);stroke-width:3;stroke-linecap:round}.xr.kk1{stroke:var(--ble);stroke-width:4}
 .t2 text{font:700 14px Manrope,sans-serif;fill:var(--ink)}.tk path{fill:none;stroke:var(--ble);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.di{stroke:#b9c6e4;stroke-width:2;stroke-dasharray:2 5}
 .t3 rect{fill:#cfdaf2}.t3 .bl{fill:var(--ble)}.sx path:first-child{fill:var(--navy)}.sx path:last-child{stroke:#fff;stroke-width:3;stroke-linecap:round}
-.mg{font:800 21px Manrope,sans-serif;fill:#6d2a16;letter-spacing:-.6px}
+.mg{font:800 17px Manrope,sans-serif;fill:#6d2a16;letter-spacing:-.6px}
 
 /* τιμή */
 .tm{background:var(--xarti)}.tm .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:88px}
@@ -148,8 +148,16 @@ details{border-bottom:1px solid var(--gram)}summary{list-style:none;cursor:point
 summary::after{content:"";position:absolute;right:6px;top:26px;width:10px;height:10px;border:solid var(--ble);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .3s}details[open] summary::after{transform:translateY(5px) rotate(225deg)}
 details p{padding:0 44px 22px 0;color:var(--gry)}details:first-child summary{padding-top:6px}details:first-child summary::after{top:13px}
 
-.tel{position:relative;background:var(--navy);color:#fff;overflow:hidden}.tel .w{position:relative;padding:120px 0;min-height:460px;display:grid;align-items:center}.tel .w>div{max-width:560px}
-.tel p{font-size:var(--t4);color:var(--fos);margin:16px 0 28px}.tel-f{position:absolute;right:0;bottom:0;width:46%;height:100%}
+/* επικοινωνία: η φόρμα είναι ένα φύλλο με τη γωνία του σήματος */
+.tel{background:linear-gradient(118deg,#1b36a6,#2f5bff 58%,#38acff);color:#fff}.tel .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);gap:64px;padding:104px 0}
+.tel-k{display:flex;flex-direction:column}.tel-k p{font-size:var(--t4);color:#e9efff;margin-top:16px;max-width:26em}.tel dl{margin-top:auto;padding-top:28px;display:grid;gap:14px}.tel dt{font-size:15px;color:#e9efff}.tel dd a{font-weight:800;font-size:var(--t3);letter-spacing:-.02em;text-decoration:none}.tel dd a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.fo{position:relative;background:#fff;color:var(--ink);border-radius:22px;padding:60px 32px 30px;display:grid;gap:16px;overflow:hidden;box-shadow:0 30px 60px -20px #0a143080}
+.fo-m{position:absolute;inset:0 0 auto;height:34px;background:var(--navy);display:flex;align-items:center;gap:7px;padding:0 20px}.fo-m i{width:9px;height:9px;border-radius:50%;background:#fff}
+.fo::after{content:"";position:absolute;right:0;bottom:0;width:96px;height:100px;background:url(sima/gonia.svg) 100% 100%/contain no-repeat;pointer-events:none}
+.fo-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fo label{display:grid;gap:6px;font-weight:700;font-size:15px}.fo small{font-weight:500;font-size:14px;color:var(--gry)}
+.fo input,.fo select,.fo textarea{font:500 16px/1.4 Manrope,sans-serif;color:var(--ink);background:var(--xarti);border:1.5px solid transparent;border-radius:10px;padding:0 14px;height:44px;width:100%;transition:border-color .2s}.fo textarea{height:auto;min-height:104px;padding:11px 14px;resize:vertical}.fo :is(input,select,textarea):focus{outline:none;border-color:var(--ble)}.fo.el :is(input):invalid{border-color:#c9302c}
+.fo-k{display:flex;align-items:center;gap:20px;padding-right:92px}.fo-k p{font-size:14px;line-height:1.45;color:var(--gry)}.fo button{border:0;cursor:pointer;flex:none}.fo button:disabled{opacity:.6;cursor:default}
+#formStatus{font-weight:700;font-size:15px}#formStatus:empty{display:none}#formStatus.nai{color:#14694a}#formStatus.oxi{color:#b3261e}
 
 footer{background:var(--nyx);color:var(--fos);font-size:15px;position:relative}
 footer>.w{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:center;padding:34px 0 20px}footer .sima{width:134px;margin-right:auto}footer>.w>a{text-decoration:none;padding:9px 0;font-weight:600;color:#fff}
@@ -169,7 +177,7 @@ footer .sd{--sd-pad:4px 16px 16px}
  .men[aria-expanded=true] path:first-child{transform:translateY(4px) rotate(45deg)}.men[aria-expanded=true] path:last-child{transform:translateY(-4px) rotate(-45deg)}
  .kef nav{position:absolute;right:18px;top:62px;margin:0;width:min(290px,100vw - 36px);flex-direction:column;align-items:stretch;gap:0;background:#fff;border-radius:16px;padding:8px 20px 18px;box-shadow:0 20px 50px #0006;visibility:hidden;opacity:0;transform:translateY(-8px);transition:.25s var(--ax)}
  .kef nav.an2{visibility:visible;opacity:1;transform:none}.kef nav a{color:var(--ink);padding:11px 0;border-bottom:1px solid var(--gram);font-size:16px}.kef nav a:hover{color:var(--ble)}.kef nav a.k1{margin-top:14px;border:0;color:#fff;min-height:44px}.kef nav a.k1:hover{color:#fff}
- .dx,.tm .w,.er2{grid-template-columns:minmax(0,1fr);gap:40px}.pr>.w{gap:40px;min-height:0}
+ .dx,.tm .w,.er2,.tel .w{grid-template-columns:minmax(0,1fr);gap:40px}.pr>.w{gap:40px;min-height:0}
  .gg dl{grid-template-columns:repeat(2,minmax(0,1fr))}.er{grid-template-columns:repeat(2,minmax(0,1fr))}.vi{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}
  section.e{padding:80px 0}.ly>*{grid-column:1/-1}.tm .k{margin-top:26px}.dx-l{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 }
@@ -194,7 +202,7 @@ footer .sd{--sd-pad:4px 16px 16px}
  .p2{height:400px}.g2 img{width:138px}.g2 img:first-child{left:24px;top:188px}.g2 img:last-child{right:24px;top:162px}
  .nh span{display:none}.pm{height:230px}
  .vi{gap:28px 16px}.vi b{font-size:17px;margin:12px 0 2px}.vi p{font-size:15px;line-height:1.45}
- .tel .w{padding:56px 0 300px;min-height:0}.tel-f{width:100%;height:280px}.tel{background:var(--navy)}
+ .tel .w{padding:54px 0;gap:28px}.tel dl{padding-top:22px;gap:10px}.fo{padding:52px 20px 24px;border-radius:18px}.fo-2{grid-template-columns:minmax(0,1fr)}.fo-k{flex-direction:column;align-items:stretch;gap:12px;padding:0}.fo-k p{padding-right:92px;min-height:62px}
  footer>.w{padding:26px 0 10px;gap:2px 20px}footer .sima{width:128px;margin:0 40% 6px 0}footer>.w p{order:3;width:100%}footer>.w>a[href^=tel]{margin-left:auto}
 }
 @media(max-width:620px) and (max-height:700px){.pr>.w{padding-top:14px;gap:8px}.pr h1{font-size:32px}.pr .l{font-size:15.5px;margin:9px 0 14px}.xe{margin-top:6px}}

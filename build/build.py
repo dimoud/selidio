@@ -8,25 +8,31 @@ DOM = 'https://selidio.gr'
 GA_ID = ''            # G-XXXXXXX. Κενό: ούτε Analytics ούτε μπάρα συγκατάθεσης
 GSC = ''              # μόνο αν η επαλήθευση ΔΕΝ γίνει με DNS
 TIL, TEL = '+302107561836', '210 756 1836'
-EMAIL = 'selidio.digital@gmail.com'   # προσωρινό· θα γίνει info@selidio.gr
+EMAIL = 'info@selidio.gr'
+# Φόρμα: δικό της Apps Script στον λογαριασμό selidio.digital@gmail.com. Το κλειδί είναι φρένο για ρομπότ, όχι απόρρητο
+EXEC = 'https://script.google.com/macros/s/AKfycbwIp1WYoV0yXqHihnKfzkti3qXhOwXWNAL6vgLoziIUQN-I3hB7ntRGRSqe0LdOPcj9/exec'
+KEY = 'k_0U3x0CP5K2EHYgfV3M6X_U5t'
 PRO = '--proepiskopisi' in sys.argv
 # κλειδί: (διαδρομή, τμήμα της αρχικής ως τότε, όνομα στο μενού)
 SEL = {'istoselides': ('istoselides/', '#lyseis', 'Ιστοσελίδες'), 'rantevou': ('rantevou/', '#diaxeirisi', 'Ραντεβού'),
  'seo-geo': ('seo-geo/', '#lyseis', 'SEO και GEO'), 'ananeosi': ('ananeosi/', '#lyseis', 'Ανανέωση'),
  'erga': ('erga/', '#erga', 'Έργα'), 'times': ('times/', '#erotiseis', 'Τιμές'), 'epikoinonia': ('epikoinonia/', '#epikoinonia', 'Επικοινωνία')}
-ERGA = [('malliaris', 'malliarisandpartners.gr', 'https://www.malliarisandpartners.gr/', 'Υγεία και ασφάλεια στην εργασία', 'Δίγλωσση, με σελίδα ανά υπηρεσία'),
- ('nakou', 'nakoulaw.gr', 'https://nakoulaw.gr/', 'Δικηγορικό γραφείο', 'Με online ραντεβού'),
- ('moundo', 'The Inward Lab', 'https://expertease.eu/moundo/', 'Life coach στο Λονδίνο', 'Με κράτηση πρώτης κλήσης'),
- ('polichnis', '1dim-polichnis.gr', 'https://1dim-polichnis.gr/', 'Δημοτικό σχολείο', 'Με ανακοινώσεις που ανεβάζει το σχολείο'),
- ('liapis', 'vaiosliapis.gr', 'https://vaiosliapis.gr/', 'Πολιτικός μηχανικός', 'Δίγλωσση, με παρουσίαση έργων'),
- ('giannis', 'Κομμωτήριο Γιάννης', 'https://expertease.eu/giannis_haircut/', 'Κομμωτήριο', 'Με ραντεβού ανά κομμωτή και πίνακα')]
-FAQ = [('Μπορώ να αλλάζω μόνος μου τη σελίδα;', 'Ναι. Μας λέτε τι θέλετε να αλλάζετε, για παράδειγμα τιμές, νέα ή φωτογραφίες, και το στήνουμε σε δικό σας πίνακα, που ανοίγει και από το κινητό.'),
- ('Πόσο χρόνο παίρνει μια ιστοσελίδα;', 'Μπορεί να είναι έτοιμη σε 5 ημέρες από τη στιγμή που υπάρχουν ξεκάθαρες οδηγίες. Μια μεγαλύτερη σελίδα ή τα online ραντεβού θέλουν περισσότερο. Η ημερομηνία γράφεται στην προσφορά.'),
- ('Υπάρχει ετήσιο κόστος;', 'Η σελίδα παραδίδεται χωρίς κόστος φιλοξενίας και χωρίς μηνιαία συνδρομή. Αν θέλετε δικό σας όνομα (.gr), πληρώνετε μόνο την ανανέωσή του.'),
- ('Θα με βρίσκουν στη Google και στο ChatGPT;', 'Τη φτιάχνουμε ώστε να τη διαβάζουν σωστά και μετά τη δημοσίευση τη δηλώνουμε στη Google και στο Bing. Συγκεκριμένη θέση δεν μπορεί να υποσχεθεί κανείς.'),
- ('Δουλεύετε με πελάτες εκτός Αθήνας;', 'Ναι, σε όλη την Ελλάδα και την ΕΕ, στα ελληνικά ή στα αγγλικά. Αρκούν το τηλέφωνο, το email και ένας σύνδεσμος για να βλέπετε την πρόοδο.')]
+ERGA = [('malliaris', 'malliarisandpartners.gr', 'https://www.malliarisandpartners.gr/', 'Υγεία και ασφάλεια στην εργασία', 'δίγλωσση, με οδηγούς για επιχειρήσεις'),
+ ('nakou', 'nakoulaw.gr', 'https://nakoulaw.gr/', 'Δικηγορικό γραφείο', 'με online ραντεβού'),
+ ('moundo', 'The Inward Lab', 'https://expertease.eu/moundo/', 'Life coach στο Λονδίνο', 'με κράτηση της πρώτης κλήσης'),
+ ('polichnis', '1dim-polichnis.gr', 'https://1dim-polichnis.gr/', 'Δημοτικό σχολείο', 'με ανακοινώσεις που ανεβάζει το ίδιο το σχολείο'),
+ ('liapis', 'vaiosliapis.gr', 'https://vaiosliapis.gr/', 'Πολιτικός μηχανικός', 'δίγλωσση, με παρουσίαση έργων'),
+ ('giannis', 'Κομμωτήριο Γιάννης', 'https://expertease.eu/giannis_haircut/', 'Κομμωτήριο', 'με online ραντεβού και πίνακα διαχείρισης'),
+ ('moudiotis', 'moudiotis.gr', 'https://moudiotis.gr/', 'Τεχνικό γραφείο', 'δίγλωσση, με σελίδα για κάθε υπηρεσία'),
+ ('expertease', 'expertease.eu', 'https://expertease.eu/', 'Μηχανολογικός σχεδιασμός', 'με τρισδιάστατο μοντέλο που κινείται'),
+ ('opsis', 'ΟΨΙΣ', 'https://expertease.eu/opsis/', 'Πρόγραμμα σχεδίασης οχημάτων', 'με κινούμενη παρουσίαση')]
+FAQ = [('Μπορώ να αλλάζω μόνος μου την ιστοσελίδα;', 'Ναι. Μας λέτε από την αρχή τι θα θέλατε να αλλάζετε, π.χ. τιμές, νέα ή φωτογραφίες, και το βάζουμε στον πίνακα διαχείρισης. Ανοίγει και από το κινητό.'),
+ ('Σε πόσο χρόνο είναι έτοιμη;', 'Μπορεί να είναι έτοιμη σε 5 ημέρες, αφού μας δώσετε ξεκάθαρες οδηγίες. Αν έχει πολλές σελίδες ή online ραντεβού, χρειάζεται περισσότερο. Την ημερομηνία τη γράφουμε στην προσφορά.'),
+ ('Τι πληρώνω κάθε χρόνο;', 'Μόνο την ανανέωση του ονόματος (.gr), αν έχετε δικό σας. Η ιστοσελίδα παραδίδεται χωρίς κόστος φιλοξενίας και χωρίς μηνιαία συνδρομή.'),
+ ('Θα βγαίνω στη Google και στο ChatGPT;', 'Φτιάχνουμε την ιστοσελίδα ώστε να τη διαβάζουν σωστά και τη δηλώνουμε στη Google και στο Bing μόλις ανέβει. Σε ποια θέση θα εμφανίζεται δεν μπορούμε να το υποσχεθούμε.'),
+ ('Συνεργάζεστε με επιχειρήσεις εκτός Αθήνας;', 'Ναι, σε όλη την Ελλάδα και την ΕΕ, στα ελληνικά ή στα αγγλικά. Συνεννοούμαστε με τηλέφωνο και email.')]
 T = {'arxiki': ('', 'Κατασκευή ιστοσελίδων από 450 € + ΦΠΑ | Selidio',
- 'Ιστοσελίδες στα μέτρα της δουλειάς σας, από 450 € + ΦΠΑ. Χωρίς κόστος φιλοξενίας, με online ραντεβού και εύκολη διαχείριση από το κινητό σας.')}
+ 'Κατασκευή ιστοσελίδων για επιχειρήσεις και επαγγελματίες, από 450 € + ΦΠΑ. Χωρίς κόστος φιλοξενίας, με online ραντεβού και διαχείριση από το κινητό.')}
 e = html.escape
 def exei(k): return (R/f'src/{k}.el.html').exists()
 def url(k, b): p, a, _ = SEL[k]; return b + p if exei(k) else (b or './') + a
@@ -38,14 +44,14 @@ def sel(k, vh):
     p, tit, per = T[k]; b = '../'*p.count('/'); a = b + 'assets/'; v = '?v=' + vh
     s = (R/f'src/{k}.el.html').read_text()
     s = s.replace('{{FYLLA}}', ''.join(f'<div class="f{" on" if n==0 else ""}" data-o="{o}" data-u="{u}"><div class="br"><i></i><i></i><i></i><span>{o}</span></div><img {"src" if n==0 else "data-src"}="{a}erga/{i}.webp" width="1200" height="750" alt="{"Αρχική σελίδα: "+o}"{" fetchpriority=high" if n==0 else ""}></div>' for n, (i, o, u, *_ ) in enumerate(ERGA[1:]+ERGA[:1])))
-    s = s.replace('{{ERGA}}', ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-r style="--i:{n%3}"><div class="ei"><img src="{a}erga/{i}-t.webp" width="800" height="1920" loading="lazy" alt="Η ιστοσελίδα {o}"></div><h3>{o}</h3><p>{x}. {y}.</p></a>' for n, (i, o, u, x, y) in enumerate(ERGA)))
+    s = s.replace('{{ERGA}}', ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-r style="--i:{n%3}"><div class="ei"><img src="{a}erga/{i}-t.webp" width="800" height="1920" loading="lazy" alt="Η ιστοσελίδα {o}"></div><h3>{o}</h3><p>{x}, {y}</p></a>' for n, (i, o, u, x, y) in enumerate(ERGA)))
     s = s.replace('{{FAQ}}', ''.join(f'<details name="faq"><summary>{q}</summary><p>{w}</p></details>' for q, w in FAQ))
     s = re.sub(r'\{\{u:([\w-]+)\}\}', lambda m: url(m[1], b), s).replace('{{a}}', a)
     if exei('istoselides'):
         nav = ''.join(f'<a href="{url(x, b)}">{SEL[x][2]}</a>' for x in ('istoselides', 'rantevou', 'seo-geo', 'ananeosi', 'erga', 'times'))
     else:  # ως να χτιστούν οι υποσελίδες: ένα στοιχείο ανά τμήμα της αρχικής
         nav = ''.join(f'<a href="{x}">{y}</a>' for x, y in (('#diaxeirisi', 'Διαχείριση'), ('#erga', 'Έργα'), ('#lyseis', 'Υπηρεσίες'), ('#times', 'Τιμές'), ('#erotiseis', 'Ερωτήσεις')))
-    s = s.replace('{{AITIMA}}', f'<a class="k k1" href="{url("epikoinonia", b)}">Ζητήστε προσφορά</a>' if exei('epikoinonia') else f'<a class="k k1" href="mailto:{EMAIL}?subject=%CE%91%CE%AF%CF%84%CE%B7%CE%BC%CE%B1%20%CF%80%CF%81%CE%BF%CF%83%CF%86%CE%BF%CF%81%CE%AC%CF%82">Στείλτε μας email</a>')
+    s = s.replace('{{FORMA}}', (R/'src/forma.el.html').read_text().replace('{{EXEC}}', EXEC).replace('{{KEY}}', KEY)).replace('{{EMAIL}}', EMAIL)
     org = {'@type': ['Organization', 'ProfessionalService'], '@id': DOM+'/#org', 'name': 'Selidio', 'alternateName': ['Σελίδιο', 'Selidio Designs'], 'url': DOM+'/', 'logo': DOM+'/assets/sima/app-512.png', 'image': DOM+'/assets/og.jpg', 'telephone': TIL, 'email': EMAIL, 'priceRange': 'από 450 €',
            'areaServed': [{'@type': 'Country', 'name': 'Ελλάδα'}, {'@type': 'Place', 'name': 'Ευρωπαϊκή Ένωση'}], 'address': {'@type': 'PostalAddress', 'addressLocality': 'Αθήνα', 'addressCountry': 'GR'}}
     ld = {'@context': 'https://schema.org', '@graph': [org, {'@type': 'WebSite', '@id': DOM+'/#site', 'url': DOM+'/', 'name': 'Selidio', 'inLanguage': 'el', 'publisher': {'@id': DOM+'/#org'}},
@@ -69,10 +75,10 @@ def sel(k, vh):
 <nav id="navLinks" aria-label="Κύριο μενού">{nav}<a class="k k1" href="{url('epikoinonia', b)}">Ζητήστε προσφορά</a></nav></div></header>
 <main id="kyrio">{s}</main>
 <footer><div class="w"><a class="sima" href="{b or './'}" aria-label="Selidio, αρχική">{SIMA.replace('sfb','sfc').replace('skb','skc')}</a><p>Αθήνα, με εξυπηρέτηση πανελλαδικά και ΕΕ</p><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:{TIL}">{TEL}</a></div>{ypografi()}</footer>
-<script src="{a}selidio.js{v}" defer></script><script src="{a}fyllo.js{v}" defer></script></body></html>'''
+<script src="{a}selidio.js{v}" defer></script><script src="{a}fyllo.js{v}" defer></script><script src="{a}forma.js{v}" defer></script></body></html>'''
 if S.exists(): shutil.rmtree(S)
 S.mkdir(); shutil.copytree(R/'assets', S/'assets')
-vh = hashlib.sha256(b''.join((R/'assets'/x).read_bytes() for x in ('selidio.css', 'selidio.js', 'fyllo.js', 'selidio-credit.css'))).hexdigest()[:8]
+vh = hashlib.sha256(b''.join((R/'assets'/x).read_bytes() for x in ('selidio.css', 'selidio.js', 'fyllo.js', 'forma.js', 'selidio-credit.css'))).hexdigest()[:8]
 for k in T:
     f = S/T[k][0]/'index.html'; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(sel(k, vh), encoding='utf-8')
 (S/'robots.txt').write_text('User-agent: *\nDisallow: /\n' if PRO else f'User-agent: *\nAllow: /\n\nSitemap: {DOM}/sitemap.xml\n')
