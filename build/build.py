@@ -8,6 +8,7 @@ DOM = 'https://selidio.gr'
 GA_ID = ''            # G-XXXXXXX. Κενό: ούτε Analytics ούτε μπάρα συγκατάθεσης
 GSC = ''              # μόνο αν η επαλήθευση ΔΕΝ γίνει με DNS
 TIL, TEL = '+302107561836', '210 756 1836'
+EMAIL = 'selidio.digital@gmail.com'   # προσωρινό· θα γίνει info@selidio.gr
 PRO = '--proepiskopisi' in sys.argv
 # κλειδί: (διαδρομή, τμήμα της αρχικής ως τότε, όνομα στο μενού)
 SEL = {'istoselides': ('istoselides/', '#lyseis', 'Ιστοσελίδες'), 'rantevou': ('rantevou/', '#diaxeirisi', 'Ραντεβού'),
@@ -41,7 +42,7 @@ def sel(k, vh):
     s = s.replace('{{FAQ}}', ''.join(f'<details name="faq"><summary>{q}</summary><p>{w}</p></details>' for q, w in FAQ))
     s = re.sub(r'\{\{u:([\w-]+)\}\}', lambda m: url(m[1], b), s).replace('{{a}}', a)
     nav = ''.join(f'<a href="{url(x, b)}">{SEL[x][2]}</a>' for x in ('istoselides', 'rantevou', 'seo-geo', 'ananeosi', 'erga', 'times'))
-    org = {'@type': ['Organization', 'ProfessionalService'], '@id': DOM+'/#org', 'name': 'Selidio', 'alternateName': ['Σελίδιο', 'Selidio Designs'], 'url': DOM+'/', 'logo': DOM+'/assets/sima/app-512.png', 'image': DOM+'/assets/og.jpg', 'telephone': TIL, 'priceRange': 'από 450 €',
+    org = {'@type': ['Organization', 'ProfessionalService'], '@id': DOM+'/#org', 'name': 'Selidio', 'alternateName': ['Σελίδιο', 'Selidio Designs'], 'url': DOM+'/', 'logo': DOM+'/assets/sima/app-512.png', 'image': DOM+'/assets/og.jpg', 'telephone': TIL, 'email': EMAIL, 'priceRange': 'από 450 €',
            'areaServed': [{'@type': 'Country', 'name': 'Ελλάδα'}, {'@type': 'Place', 'name': 'Ευρωπαϊκή Ένωση'}], 'address': {'@type': 'PostalAddress', 'addressLocality': 'Αθήνα', 'addressCountry': 'GR'}}
     ld = {'@context': 'https://schema.org', '@graph': [org, {'@type': 'WebSite', '@id': DOM+'/#site', 'url': DOM+'/', 'name': 'Selidio', 'inLanguage': 'el', 'publisher': {'@id': DOM+'/#org'}},
           {'@type': 'Service', '@id': DOM+'/#service', 'name': 'Κατασκευή ιστοσελίδων', 'provider': {'@id': DOM+'/#org'}, 'areaServed': org['areaServed'], 'offers': {'@type': 'Offer', 'priceCurrency': 'EUR', 'priceSpecification': {'@type': 'PriceSpecification', 'minPrice': '450', 'priceCurrency': 'EUR', 'valueAddedTaxIncluded': False}}},
@@ -63,7 +64,7 @@ def sel(k, vh):
 <button class="men" id="hamburger" type="button" aria-label="Μενού" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h18"/><path d="M4 17h18"/></svg></button>
 <nav id="navLinks" aria-label="Κύριο μενού">{nav}<a class="k k1" href="{url('epikoinonia', b)}">Ζητήστε προσφορά</a></nav></div></header>
 <main id="kyrio">{s}</main>
-<footer><div class="w"><a class="sima" href="{b or './'}" aria-label="Selidio, αρχική">{SIMA.replace('sfb','sfc').replace('skb','skc')}</a><p>Αθήνα, με εξυπηρέτηση πανελλαδικά και ΕΕ</p><a href="tel:{TIL}">{TEL}</a></div>{ypografi()}</footer>
+<footer><div class="w"><a class="sima" href="{b or './'}" aria-label="Selidio, αρχική">{SIMA.replace('sfb','sfc').replace('skb','skc')}</a><p>Αθήνα, με εξυπηρέτηση πανελλαδικά και ΕΕ</p><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:{TIL}">{TEL}</a></div>{ypografi()}</footer>
 <script src="{a}selidio.js{v}" defer></script><script src="{a}fyllo.js{v}" defer></script></body></html>'''
 if S.exists(): shutil.rmtree(S)
 S.mkdir(); shutil.copytree(R/'assets', S/'assets')
