@@ -1,0 +1,5 @@
+_paradosi/
+_site/
+__pycache__/
+*.pyc
+.claude/
