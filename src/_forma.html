@@ -1,0 +1,9 @@
+<form class="fo" id="clientContactForm" novalidate data-url="{{EXEC}}">
+  <div class="fo-m" aria-hidden="true"><i></i><i></i><i></i></div>
+  <input type="hidden" name="_key" value="{{KEY}}"><input type="text" name="_hp" value="" autocomplete="off" tabindex="-1" aria-hidden="true" hidden>
+  <div class="fo-2"><label>[[Όνομα||Name]]<input name="name" type="text" autocomplete="name" maxlength="100" required></label><label><span>[[Τηλέφωνο||Phone]] <small>[[προαιρετικό||optional]]</small></span><input name="phone" type="tel" autocomplete="tel" maxlength="30"></label></div>
+  <div class="fo-2"><label>Email<input name="email" type="email" autocomplete="email" maxlength="150" required></label><label>[[Τι χρειάζεστε||What you need]]<select name="subject"><option>[[Νέα ιστοσελίδα||New website]]</option><option>[[Online ραντεβού||Online booking]]</option><option>[[SEO και GEO||SEO and GEO]]</option><option>[[Ανακατασκευή ιστοσελίδας||Website redesign]]</option><option>[[Κάτι άλλο||Something else]]</option></select></label></div>
+  <label><span>[[Μήνυμα||Message]] <small>[[προαιρετικό||optional]]</small></span><textarea name="message" rows="4" maxlength="4000"></textarea></label>
+  <p id="formStatus" role="status" aria-live="polite"></p>
+  <div class="fo-k"><button class="k k1" type="submit">[[Αποστολή||Send]]</button><p>[[Θα λάβετε αντίγραφο με email. Δείτε το <a href="{{u:aporrito}}">απόρρητο</a>.||You will receive a copy by email. See our <a href="{{u:aporrito}}">privacy notice</a>.]]</p></div>
+</form>

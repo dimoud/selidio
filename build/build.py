@@ -1,87 +1,140 @@
 #!/usr/bin/env python3
-"""Selidio · γεννήτρια: src/ + assets/ -> _site/.  python3 build/build.py [--proepiskopisi]
-Κάθε σελίδα δηλώνεται μία φορά στο SEL. Όποια δεν έχει χτιστεί ακόμη οδηγεί στο αντίστοιχο τμήμα της αρχικής."""
-import json, shutil, sys, hashlib, html, re
-from pathlib import Path
-R = Path(__file__).resolve().parent.parent; S = R/'_site'
-DOM = 'https://selidio.gr'
-GA_ID = ''            # G-XXXXXXX. Κενό: ούτε Analytics ούτε μπάρα συγκατάθεσης
-GSC = ''              # μόνο αν η επαλήθευση ΔΕΝ γίνει με DNS
-TIL, TEL = '+302107561836', '210 756 1836'
-EMAIL = 'info@selidio.gr'
+"""Selidio: γεννήτρια στατικού ιστότοπου. python3 build/build.py [--proepiskopisi] -> _site/
+Κάθε src/<κλειδί>.html είναι δίγλωσσο: [[ελληνικά||English]]. {{>x}} = κομμάτι src/_x.html, {{u:κλειδί}} = σύνδεσμος."""
+import re, sys, json, html, shutil, hashlib, pathlib, posixpath
+from selides import SEL, FAQ, EPAG
+R = pathlib.Path(__file__).resolve().parent.parent; S = R/'_site'; PRO = '--proepiskopisi' in sys.argv
+DOM = 'https://selidio.gr'; TIL = '+302107561836'; TEL = '210 756 1836'; EMAIL = 'info@selidio.gr'; ETOS = '2026'
+GA_ID = ''   # G-XXXXXXX, όταν δημιουργηθεί η ιδιότητα
+GSC = ''     # περιεχόμενο του google-site-verification
 # Φόρμα: δικό της Apps Script στον λογαριασμό selidio.digital@gmail.com. Το κλειδί είναι φρένο για ρομπότ, όχι απόρρητο
-EXEC = 'https://script.google.com/macros/s/AKfycbwIp1WYoV0yXqHihnKfzkti3qXhOwXWNAL6vgLoziIUQN-I3hB7ntRGRSqe0LdOPcj9/exec'
 KEY = 'k_0U3x0CP5K2EHYgfV3M6X_U5t'
-PRO = '--proepiskopisi' in sys.argv
-# κλειδί: (διαδρομή, τμήμα της αρχικής ως τότε, όνομα στο μενού)
-SEL = {'istoselides': ('istoselides/', '#lyseis', 'Ιστοσελίδες'), 'rantevou': ('rantevou/', '#diaxeirisi', 'Ραντεβού'),
- 'seo-geo': ('seo-geo/', '#lyseis', 'SEO και GEO'), 'ananeosi': ('ananeosi/', '#lyseis', 'Ανανέωση'),
- 'erga': ('erga/', '#erga', 'Έργα'), 'times': ('times/', '#erotiseis', 'Τιμές'), 'epikoinonia': ('epikoinonia/', '#epikoinonia', 'Επικοινωνία')}
-ERGA = [('malliaris', 'malliarisandpartners.gr', 'https://www.malliarisandpartners.gr/', 'Υγεία και ασφάλεια στην εργασία', 'δίγλωσση, με οδηγούς για επιχειρήσεις'),
- ('nakou', 'nakoulaw.gr', 'https://nakoulaw.gr/', 'Δικηγορικό γραφείο', 'με online ραντεβού'),
- ('moundo', 'The Inward Lab', 'https://expertease.eu/moundo/', 'Life coach στο Λονδίνο', 'με κράτηση της πρώτης κλήσης'),
- ('polichnis', '1dim-polichnis.gr', 'https://1dim-polichnis.gr/', 'Δημοτικό σχολείο', 'με ανακοινώσεις που ανεβάζει το ίδιο το σχολείο'),
- ('liapis', 'vaiosliapis.gr', 'https://vaiosliapis.gr/', 'Πολιτικός μηχανικός', 'δίγλωσση, με παρουσίαση έργων'),
- ('giannis', 'Κομμωτήριο Γιάννης', 'https://expertease.eu/giannis_haircut/', 'Κομμωτήριο', 'με online ραντεβού και πίνακα διαχείρισης'),
- ('moudiotis', 'moudiotis.gr', 'https://moudiotis.gr/', 'Τεχνικό γραφείο', 'δίγλωσση, με σελίδα για κάθε υπηρεσία'),
- ('expertease', 'expertease.eu', 'https://expertease.eu/', 'Μηχανολογικός σχεδιασμός', 'με τρισδιάστατο μοντέλο που κινείται'),
- ('opsis', 'ΟΨΙΣ', 'https://expertease.eu/opsis/', 'Πρόγραμμα σχεδίασης οχημάτων', 'με κινούμενη παρουσίαση')]
-FAQ = [('Μπορώ να αλλάζω μόνος μου την ιστοσελίδα;', 'Ναι. Μας λέτε από την αρχή τι θα θέλατε να αλλάζετε, π.χ. τιμές, νέα ή φωτογραφίες, και το βάζουμε στον πίνακα διαχείρισης. Ανοίγει και από το κινητό.'),
- ('Σε πόσο χρόνο είναι έτοιμη;', 'Μπορεί να είναι έτοιμη σε 5 ημέρες, αφού μας δώσετε ξεκάθαρες οδηγίες. Αν έχει πολλές σελίδες ή online ραντεβού, χρειάζεται περισσότερο. Την ημερομηνία τη γράφουμε στην προσφορά.'),
- ('Τι πληρώνω κάθε χρόνο;', 'Μόνο την ανανέωση του ονόματος (.gr), αν έχετε δικό σας. Η ιστοσελίδα παραδίδεται χωρίς κόστος φιλοξενίας και χωρίς μηνιαία συνδρομή.'),
- ('Θα βγαίνω στη Google και στο ChatGPT;', 'Φτιάχνουμε την ιστοσελίδα ώστε να τη διαβάζουν σωστά και τη δηλώνουμε στη Google και στο Bing μόλις ανέβει. Σε ποια θέση θα εμφανίζεται δεν μπορούμε να το υποσχεθούμε.'),
- ('Συνεργάζεστε με επιχειρήσεις εκτός Αθήνας;', 'Ναι, σε όλη την Ελλάδα και την ΕΕ, στα ελληνικά ή στα αγγλικά. Συνεννοούμαστε με τηλέφωνο και email.')]
-T = {'arxiki': ('', 'Κατασκευή ιστοσελίδων από 450 € + ΦΠΑ | Selidio',
- 'Κατασκευή ιστοσελίδων για επιχειρήσεις και επαγγελματίες, από 450 € + ΦΠΑ. Χωρίς κόστος φιλοξενίας, με online ραντεβού και διαχείριση από το κινητό.')}
+EXEC = 'https://script.google.com/macros/s/AKfycbwIp1WYoV0yXqHihnKfzkti3qXhOwXWNAL6vgLoziIUQN-I3hB7ntRGRSqe0LdOPcj9/exec'
 e = html.escape
-def exei(k): return (R/f'src/{k}.el.html').exists()
-def url(k, b): p, a, _ = SEL[k]; return b + p if exei(k) else (b or './') + a
-SIMA = re.sub(r' role="img" aria-label="Selidio"', '', (R/'assets/sima/selidio-orizontio-skouro.svg').read_text())
-def ypografi(en=False):
-    """Υπογραφή «Selidio Designs»: βλ. assets/selidio-credit.css"""
-    return (R/'src/ypografi.html').read_text().replace('{{ETOS}}', '2026').strip()
-def sel(k, vh):
-    p, tit, per = T[k]; b = '../'*p.count('/'); a = b + 'assets/'; v = '?v=' + vh
-    s = (R/f'src/{k}.el.html').read_text()
-    s = s.replace('{{FYLLA}}', ''.join(f'<div class="f{" on" if n==0 else ""}" data-o="{o}" data-u="{u}"><div class="br"><i></i><i></i><i></i><span>{o}</span></div><img {"src" if n==0 else "data-src"}="{a}erga/{i}.webp" width="1200" height="750" alt="{"Αρχική σελίδα: "+o}"{" fetchpriority=high" if n==0 else ""}></div>' for n, (i, o, u, *_ ) in enumerate(ERGA[1:]+ERGA[:1])))
-    s = s.replace('{{ERGA}}', ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-r style="--i:{n%3}"><div class="ei"><img src="{a}erga/{i}-t.webp" width="800" height="1920" loading="lazy" alt="Η ιστοσελίδα {o}"></div><h3>{o}</h3><p>{x}, {y}</p></a>' for n, (i, o, u, x, y) in enumerate(ERGA)))
-    s = s.replace('{{FAQ}}', ''.join(f'<details name="faq"><summary>{q}</summary><p>{w}</p></details>' for q, w in FAQ))
-    s = re.sub(r'\{\{u:([\w-]+)\}\}', lambda m: url(m[1], b), s).replace('{{a}}', a)
-    if exei('istoselides'):
-        nav = ''.join(f'<a href="{url(x, b)}">{SEL[x][2]}</a>' for x in ('istoselides', 'rantevou', 'seo-geo', 'ananeosi', 'erga', 'times'))
-    else:  # ως να χτιστούν οι υποσελίδες: ένα στοιχείο ανά τμήμα της αρχικής
-        nav = ''.join(f'<a href="{x}">{y}</a>' for x, y in (('#diaxeirisi', 'Διαχείριση'), ('#erga', 'Έργα'), ('#lyseis', 'Υπηρεσίες'), ('#times', 'Τιμές'), ('#erotiseis', 'Ερωτήσεις')))
-    s = s.replace('{{FORMA}}', (R/'src/forma.el.html').read_text().replace('{{EXEC}}', EXEC).replace('{{KEY}}', KEY)).replace('{{EMAIL}}', EMAIL)
-    org = {'@type': ['Organization', 'ProfessionalService'], '@id': DOM+'/#org', 'name': 'Selidio', 'alternateName': ['Σελίδιο', 'Selidio Designs'], 'url': DOM+'/', 'logo': DOM+'/assets/sima/app-512.png', 'image': DOM+'/assets/og.jpg', 'telephone': TIL, 'email': EMAIL, 'priceRange': 'από 450 €',
-           'areaServed': [{'@type': 'Country', 'name': 'Ελλάδα'}, {'@type': 'Place', 'name': 'Ευρωπαϊκή Ένωση'}], 'address': {'@type': 'PostalAddress', 'addressLocality': 'Αθήνα', 'addressCountry': 'GR'}}
-    ld = {'@context': 'https://schema.org', '@graph': [org, {'@type': 'WebSite', '@id': DOM+'/#site', 'url': DOM+'/', 'name': 'Selidio', 'inLanguage': 'el', 'publisher': {'@id': DOM+'/#org'}},
-          {'@type': 'Service', '@id': DOM+'/#service', 'name': 'Κατασκευή ιστοσελίδων', 'provider': {'@id': DOM+'/#org'}, 'areaServed': org['areaServed'], 'offers': {'@type': 'Offer', 'priceCurrency': 'EUR', 'priceSpecification': {'@type': 'PriceSpecification', 'minPrice': '450', 'priceCurrency': 'EUR', 'valueAddedTaxIncluded': False}}},
-          {'@type': 'FAQPage', '@id': DOM+'/#faq', 'inLanguage': 'el', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': w}} for q, w in FAQ]}]}
-    can = DOM + '/' + p
+VL = '<svg class="vl" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>'
+# κλειδί: (όνομα, διεύθυνση, είδος)
+ERGA = {
+ 'malliaris': ('malliarisandpartners.gr', 'https://www.malliarisandpartners.gr/', '[[Υγεία και ασφάλεια στην εργασία||Workplace health and safety]]'),
+ 'liapis': ('vaiosliapis.gr', 'https://vaiosliapis.gr/', '[[Πολιτικός μηχανικός||Civil engineer]]'),
+ 'nakou': ('nakoulaw.gr', 'https://nakoulaw.gr/', '[[Δικηγορικό γραφείο||Law office]]'),
+ 'moudiotis': ('moudiotis.gr', 'https://moudiotis.gr/', '[[Τεχνικό γραφείο οχημάτων||Vehicle engineering office]]'),
+ 'moundo': ('The Inward Lab', 'https://expertease.eu/moundo/', '[[Life coach, Λονδίνο||Life coach, London]]'),
+ 'polichnis': ('1dim-polichnis.gr', 'https://1dim-polichnis.gr/', '[[Δημοτικό σχολείο||Primary school]]'),
+ 'giannis': ('[[Κομμωτήριο Γιάννης||Giannis Hair Salon]]', 'https://expertease.eu/giannis_haircut/', '[[Κομμωτήριο, Θεσσαλονίκη||Hair salon, Thessaloniki]]'),
+ 'expertease': ('expertease.eu', 'https://expertease.eu/', '[[Μηχανολογικός σχεδιασμός||Mechanical design]]'),
+ 'kratisi': ('[[Κομμωτήριο Γιάννης||Giannis Hair Salon]]', 'https://expertease.eu/giannis_haircut/kratisi/', ''),
+ 'opsis': ('[[ΟΨΙΣ||OPSIS]]', 'https://expertease.eu/opsis/', '[[Πρόγραμμα σχεδίασης οχημάτων||Vehicle drawing software]]')}
+YPS = {'opsis': 2880}
+def L(s, en): return re.sub(r'\[\[(.*?)\|\|(.*?)\]\]', lambda m: m[2 if en else 1], s, flags=re.S)
+def part(k): return (R/f'src/_{k}.html').read_text().rstrip()
+LW, LH = (round(float(x)) for x in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', (R/'assets/sima/selidio-orizontio-anoixto.svg').read_text()).groups())
+LOGO = lambda n, a: f'<img src="{a}sima/selidio-orizontio-{n}.svg" width="{LW}" height="{LH}" alt="">'
+
+def ypografi():
+    return part('ypografi').replace('{{ETOS}}', ETOS)
+def ergo(k, a, extra=''):
+    o, u, x = ERGA[k]; h = YPS.get(k, 3120)
+    return (f'<article class="er-r"><a class="er-p" href="{u}" target="_blank" rel="noopener" aria-label="[[Άνοιγμα||Open]] {o}"><span class="pa"><span class="pa-m" aria-hidden="true"><i></i><i></i><i></i><span>{o}</span></span>'
+            f'<span class="pa-o"><img src="{a}erga/{k}-t.webp" width="1200" height="{h}" loading="lazy" decoding="async" alt="[[Η ιστοσελίδα||The website]] {o}"></span></span></a>'
+            f'<div class="er-t"><h2>{o}</h2><p>{x}</p>{extra}<a class="op" href="{u}" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">[[Άνοιγμα||Open]]{VL}</a></div></article>')
+def fyllo(i, k, a):
+    o, u, _ = ERGA[k]
+    return (f'<div class="fl fl-i" style="--i:{i}"><picture><source media="(max-aspect-ratio:4/5)" srcset="{a}erga/{k}-k.webp" width="800" height="1680"><img src="{a}erga/{k}-f.webp" width="2000" height="1125" {"fetchpriority=low" if i==1 else "loading=lazy"} alt="[[Η ιστοσελίδα||The website]] {o}"></picture>'
+            f'<a class="k k3 fl-n" href="{u}" target="_blank" rel="noopener">{o}{VL}</a></div>')
+AGK = {'erga': 'erga', 'times': 'times', 'epikoinonia': 'epikoinonia'}   # ενότητες της αρχικής, όχι χωριστές σελίδες
+def sx(pros, apo):   # σχετική διεύθυνση από φάκελο σε φάκελο
+    if apo is None: return '/' + pros
+    r = posixpath.relpath('/' + pros, '/' + apo); return './' if r == '.' else r + '/'
+def url(k, en, apo):
+    y = lambda x: SEL[x]['en' if en and 'en' in SEL[x] else 'el'][0]
+    if k in AGK: return ('' if apo == y('arxiki') else sx(y('arxiki'), apo)) + '#' + AGK[k]
+    return sx(y(k), apo)
+def faq(k): return ''.join(f'<details name="faq"><summary>{q}</summary><p>{w}</p></details>' for q, w in FAQ[k])
+def adeio(s): return re.sub(r'<[^>]+>', '', s).replace('&nbsp;', ' ')
+
+ORG = {'@type': ['Organization', 'ProfessionalService'], '@id': DOM+'/#org', 'name': 'Selidio', 'alternateName': ['Σελίδιο', 'Selidio Designs'], 'url': DOM+'/', 'logo': DOM+'/assets/sima/app-512.png', 'image': DOM+'/assets/og.jpg', 'telephone': TIL, 'email': EMAIL,
+       'knowsLanguage': ['el', 'en'], 'areaServed': [{'@type': 'Country', 'name': 'Ελλάδα'}, {'@type': 'Country', 'name': 'Κύπρος'}, {'@type': 'Place', 'name': 'Ευρωπαϊκή Ένωση'}], 'address': {'@type': 'PostalAddress', 'addressLocality': 'Αθήνα', 'addressCountry': 'GR'}}
+def ld(k, en, tit, per, p, src):
+    u = DOM+'/'+p; g = [ORG, {'@type': 'WebSite', '@id': DOM+'/#site', 'url': DOM+'/', 'name': 'Selidio', 'inLanguage': ['el', 'en'], 'publisher': {'@id': DOM+'/#org'}},
+        {'@type': 'WebPage', '@id': u+'#page', 'url': u, 'name': tit, 'description': per, 'inLanguage': 'en' if en else 'el', 'isPartOf': {'@id': DOM+'/#site'}, 'about': {'@id': DOM+'/#org'}}]
+    sv = SEL[k].get('sv')
+    if sv: g.append({'@type': 'Service', '@id': u+'#service', 'name': L(sv, en), 'provider': {'@id': DOM+'/#org'}, 'areaServed': ORG['areaServed'], 'url': u,
+        **({'offers': [{'@type': 'Offer', 'name': L(n, en), 'priceCurrency': 'EUR', 'priceSpecification': {'@type': 'PriceSpecification', 'minPrice': t, 'priceCurrency': 'EUR', 'valueAddedTaxIncluded': False}} for n, t in (('Landing page', '250'), ('[[Ιστοσελίδα||Website]]', '450'), ('[[Ανάλυση και αναβάθμιση SEO||SEO analysis and upgrade]]', '300'))]} if k == 'arxiki' else {})})
+    if '{{FAQ' in src: g.append({'@type': 'FAQPage', '@id': u+'#faq', 'inLanguage': 'en' if en else 'el', 'mainEntity': [{'@type': 'Question', 'name': adeio(L(q, en)), 'acceptedAnswer': {'@type': 'Answer', 'text': adeio(L(w, en))}} for q, w in FAQ[re.search(r'\{\{FAQ:(\w+)', src)[1]]]})
+    if k != 'arxiki':
+        c = [('Selidio', DOM+('/en/' if en else '/'))] + ([(SEL[SEL[k]['pa']]['en' if en else 'el'][3], DOM+'/'+SEL[SEL[k]['pa']]['en' if en else 'el'][0])] if 'pa' in SEL[k] else []) + [(SEL[k]['en' if en else 'el'][3], u)]
+        g.append({'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': n+1, 'name': x, 'item': y} for n, (x, y) in enumerate(c)]})
+    return json.dumps({'@context': 'https://schema.org', '@graph': g}, ensure_ascii=False)
+
+def keim(k):
+    s = (R/f"src/{SEL[k].get('src', k)}.html").read_text(); v = SEL[k].get('v')
+    if v: s = s.replace('{{H}}', v['H']).replace('{{LD}}', v['LD']).replace('{{ER}}', v['ER']).replace('{{H2}}', v['H2']).replace('{{LI}}', ''.join(f'<li><div>{x}<span>{y}</span></div></li>' for x, y in v['LI']))
+    return s
+def epag(a):   # κάρτες επαγγελμάτων, μόνο στα ελληνικά
+    return '[[<section class="e xa"><div class="w"><div class="ti" data-r><h2>Ανά επάγγελμα</h2></div><div class="ep">' + ''.join(f'<a href="{{{{u:{x}}}}}" data-r style="--i:{n}"><span class="im"><img src="{a}erga/{SEL[x]["v"]["ER"]}-f.webp" width="2000" height="1125" alt="" loading="lazy"></span><h3>{SEL[x]["el"][3]}{VL}</h3></a>' for n, x in enumerate(EPAG)) + '</div></div></section>||]]'
+def selida(k, en, vh):
+    p, tit, per, nm = SEL[k]['en' if en else 'el']; ap = p if k != 'x404' else None; b = '../'*p.count('/') if k != 'x404' else '/'; a = b+'assets/'; v = '?v='+vh; src = keim(k)
+    for _ in range(3): src = re.sub(r'\{\{>(\w+)\}\}', lambda m: part(m[1]), src)
+    s = re.sub(r'\{\{FYLLO:(\d):(\w+)\}\}', lambda m: fyllo(int(m[1]), m[2], a), src)
+    s = re.sub(r'\{\{ERGO:(\w+)\}\}', lambda m: ergo(m[1], a), s); s = re.sub(r'\{\{ERGA:([\w,]+)\}\}', lambda m: ''.join(ergo(x, a) for x in m[1].split(',')), s)
+    s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{EPAG}}', epag(a))
+    s = s.replace('{{COOK}}', '[[Αν το επιτρέψετε, το Google Analytics βάζει cookies για να μετρά ποιες σελίδες διαβάζονται. Χωρίς την άδειά σας δεν φορτώνει. <button class="k k2" type="button" data-cc-reset>Αλλαγή επιλογής</button>||If you allow it, Google Analytics sets cookies to count which pages are read. Without your permission it does not load. <button class="k k2" type="button" data-cc-reset>Change your choice</button>]]' if GA_ID else '[[Η ιστοσελίδα δεν χρησιμοποιεί cookies.||This website does not use cookies.]]')
+    if k not in ('arxiki', 'x404'):
+        psi = f'<nav class="psi" aria-label="[[Διαδρομή||Breadcrumb]]"><a href="{url("arxiki", en, ap)}">[[Αρχική||Home]]</a><span aria-hidden="true">/</span>' + (f'<a href="{{{{u:{SEL[k]["pa"]}}}}}">{SEL[SEL[k]["pa"]]["en" if en else "el"][3]}</a><span aria-hidden="true">/</span>' if 'pa' in SEL[k] else '') + f'<span aria-current="page">{nm}</span></nav>'
+        s = s.replace('{{PSI}}', psi)
+    NAV = ('istoselides', 'rantevou', 'seo', 'ananeosi', 'erga', 'times')
+    Q = ' aria-current="page"'
+    ON = {'erga': '[[Έργα||Work]]', 'times': '[[Τιμές||Pricing]]'}
+    li = lambda x: f'<a href="{url(x, en, ap)}"{Q if x==k else ""}>{L(ON[x], en) if x in ON else SEL[x]["en" if en else "el"][3]}</a>'
+    al = ('en' in SEL[k]) if not en else True
+    ge = url(k, not en, ap) if al and k != 'x404' else url('arxiki', not en, ap); gx = 'el' if en else 'en'
+    ypo = lambda x: li(x) if en or x != 'istoselides' else f'<div class="ypo">{li(x)}<div class="ypo-l">{"".join(li(y) for y in EPAG)}</div></div>'
+    nav = ''.join(ypo(x) for x in NAV) + f'<a class="gl lang-btn" data-lang="{gx}" href="{ge}" lang="{gx}" hreflang="{gx}">{"Ελληνικά" if en else "English"}</a>'
+    fo = url('epikoinonia', en, ap)
+    ft = lambda t, ks: f'<div><ul aria-label="{t}">' + ''.join(f'<li>{li(x)}</li>' for x in ks if x in SEL and (not en or 'en' in SEL[x])) + '</ul></div>'
+    foot = (f'<footer><div class="w"><div class="st"><a class="sima" href="{url("arxiki", en, ap)}" aria-label="Selidio">{LOGO("skouro", a)}</a><p>[[Αθήνα, με εξυπηρέτηση πανελλαδικά και ΕΕ||Athens, serving Greece and the EU]]</p>{li("aporrito")}</div>'
+            + ft('[[Υπηρεσίες||Services]]', NAV[:4]) + ('' if en else ft('Ανά επάγγελμα', EPAG)) + f'</div>{ypografi()}</footer>')
+    s = L(s.replace('{{vl}}', VL) + '\x00' + foot, en)
+    s = s.replace('{{u:epikoinonia#}}', '#epikoinonia' if 'id="epikoinonia"' in s else fo)
+    s = re.sub(r'\{\{u:([\w-]+)\}\}', lambda m: url(m[1], en, ap), s).replace('{{a}}', a).replace('{{b}}', b).replace('{{EXEC}}', EXEC).replace('{{KEY}}', KEY).replace('{{EMAIL}}', EMAIL)
+    main, foot = s.split('\x00')
+    if 'href="#' in main and '<use' in main: main += part('svg')
+    assert not re.search(r'\{\{|\[\[|\|\|', main+foot), (k, en, re.search(r'.{40}(\{\{|\[\[|\|\|).{40}', main+foot)[0])
+    can = DOM+'/'+p; hl = ''
+    if 'en' in SEL[k] and k != 'x404': hl = ''.join(f'<link rel="alternate" hreflang="{x}" href="{DOM}/{SEL[k][y][0]}">' for x, y in (('el', 'el'), ('en', 'en'), ('x-default', 'el')))
+    bi = 'class="bi' in main
+    cc = L('<div class="cc" role="dialog" aria-label="Cookies" hidden><p>[[Χρησιμοποιούμε cookies του Google Analytics μόνο αν το επιτρέψετε, για να βλέπουμε ποιες σελίδες διαβάζονται.||We use Google Analytics cookies only if you allow it, to see which pages are read.]] <a href="'+url('aporrito', en, ap)+'#cookies">[[Περισσότερα||More]]</a></p><div><button class="k k2" type="button" data-cc="oxi">[[Απόρριψη||Decline]]</button><button class="k k2" type="button" data-cc="nai">[[Αποδοχή||Accept]]</button></div></div>', en) if GA_ID and 'aporrito' in SEL else ''
+    robots = 'noindex' if PRO or k == 'x404' else 'max-image-preview:large'
     return f'''<!DOCTYPE html>
-<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{'en' if en else 'el'}"{f' data-ga="{GA_ID}"' if GA_ID else ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(tit)}</title><meta name="description" content="{e(per)}">
-<meta name="robots" content="{'noindex' if PRO else 'max-image-preview:large'}"><link rel="canonical" href="{can}">
-<meta name="theme-color" content="#070d20"><link rel="icon" href="{a}sima/favicon.svg" type="image/svg+xml"><link rel="icon" href="{a}sima/favicon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="{a}sima/app-180.png">
-<meta property="og:type" content="website"><meta property="og:locale" content="el_GR"><meta property="og:site_name" content="Selidio"><meta property="og:url" content="{can}"><meta property="og:title" content="{e(tit)}"><meta property="og:description" content="{e(per)}"><meta property="og:image" content="{DOM}/assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="{robots}">{f'<link rel="canonical" href="{can}">' if k != 'x404' else ''}{hl if k != 'x404' else ''}
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="{a}sima/favicon.svg" type="image/svg+xml"><link rel="icon" href="{a}sima/favicon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="{a}sima/app-180.png">{f'<meta name="google-site-verification" content="{GSC}">' if GSC else ''}
+<meta property="og:type" content="website"><meta property="og:locale" content="{'en_GB' if en else 'el_GR'}"><meta property="og:site_name" content="Selidio"><meta property="og:url" content="{can}"><meta property="og:title" content="{e(tit)}"><meta property="og:description" content="{e(per)}"><meta property="og:image" content="{DOM}/assets/og{'-en' if en else ''}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{a}grammata/manrope-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{a}grammata/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="{a}erga/nakou.webp" fetchpriority="high">
 <link rel="stylesheet" href="{a}selidio.css{v}"><link rel="stylesheet" href="{a}selidio-credit.css{v}">
-<script>document.documentElement.className='js';setTimeout(function(){{var r=document.documentElement;if(!r.classList.contains('is-ok'))r.classList.remove('js')}},2500)</script>
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
-<a class="skip skip-link" href="#kyrio">Μετάβαση στο περιεχόμενο</a>
-<header class="kef"><div class="w"><a class="sima" href="{b or './'}" aria-label="Selidio, αρχική">{SIMA}</a>
-<button class="men" id="hamburger" type="button" aria-label="Μενού" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h18"/><path d="M4 17h18"/></svg></button>
-<nav id="navLinks" aria-label="Κύριο μενού">{nav}<a class="k k1" href="{url('epikoinonia', b)}">Ζητήστε προσφορά</a></nav></div></header>
-<main id="kyrio">{s}</main>
-<footer><div class="w"><a class="sima" href="{b or './'}" aria-label="Selidio, αρχική">{SIMA.replace('sfb','sfc').replace('skb','skc')}</a><p>Αθήνα, με εξυπηρέτηση πανελλαδικά και ΕΕ</p><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:{TIL}">{TEL}</a></div>{ypografi()}</footer>
-<script src="{a}selidio.js{v}" defer></script><script src="{a}fyllo.js{v}" defer></script><script src="{a}forma.js{v}" defer></script></body></html>'''
+<script>(function(r){{r.className=matchMedia('(prefers-reduced-motion:reduce)').matches?'js':'js kin';setTimeout(function(){{if(!r.classList.contains('is-ok'))r.className=''}},3500)}})(document.documentElement)</script>
+<script type="application/ld+json">{ld(k, en, tit, per, p, src)}</script></head><body>
+<a class="skip skip-link" href="#kyrio">{'Skip to content' if en else 'Μετάβαση στο περιεχόμενο'}</a>
+<header class="kef"><div class="w"><a class="sima" href="{url('arxiki', en, ap)}" aria-label="Selidio">{LOGO('anoixto', a)}</a>
+<button class="men" id="hamburger" type="button" aria-label="{'Menu' if en else 'Μενού'}" data-a="{'Menu' if en else 'Μενού'}" data-b="{'Close menu' if en else 'Κλείσιμο μενού'}" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h18"/><path d="M4 17h18"/></svg></button>
+<nav id="navLinks" aria-label="{'Main menu' if en else 'Κύριο μενού'}">{nav}<a class="k k1" href="{fo}">{'Contact' if en else 'Επικοινωνία'}</a></nav></div></header>
+<main id="kyrio">{main}</main>
+{foot}{cc}
+{'<script src="'+a+'fylla.js'+v+'" defer></script>' if bi else ''}<script src="{a}selidio.js{v}" defer></script>{'<script src="'+a+'forma.js'+v+'" defer></script>' if 'clientContactForm' in main else ''}</body></html>'''
+
 if S.exists(): shutil.rmtree(S)
 S.mkdir(); shutil.copytree(R/'assets', S/'assets')
-vh = hashlib.sha256(b''.join((R/'assets'/x).read_bytes() for x in ('selidio.css', 'selidio.js', 'fyllo.js', 'forma.js', 'selidio-credit.css'))).hexdigest()[:8]
-for k in T:
-    f = S/T[k][0]/'index.html'; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(sel(k, vh), encoding='utf-8')
+vh = hashlib.sha256(b''.join(f.read_bytes() for f in sorted((R/'assets').glob('*.[cj]s*')))).hexdigest()[:8]
+urls = []
+for k in SEL:
+    for y in ('el', 'en'):
+        if y not in SEL[k]: continue
+        f = S/(SEL[k][y][0]+'index.html') if k != 'x404' else S/'404.html'
+        f.parent.mkdir(parents=True, exist_ok=True); f.write_text(selida(k, y == 'en', vh), encoding='utf-8')
+        if k != 'x404': urls.append((k, y))
 (S/'robots.txt').write_text('User-agent: *\nDisallow: /\n' if PRO else f'User-agent: *\nAllow: /\n\nSitemap: {DOM}/sitemap.xml\n')
-(S/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{DOM}/{T[k][0]}</loc></url>' for k in T) + '</urlset>\n')
+alt = lambda k: ''.join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{DOM}/{SEL[k][x][0]}"/>' for x in ('el', 'en')) if 'en' in SEL[k] else ''
+(S/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(f'<url><loc>{DOM}/{SEL[k][y][0]}</loc>{alt(k)}</url>' for k, y in urls) + '\n</urlset>\n')
 (S/'CNAME').write_text('selidio.gr\n'); (S/'.nojekyll').write_text('')
-print('_site:', len(T), 'σελίδες', '(προεπισκόπηση)' if PRO else '')
+print('_site:', len(urls), 'σελίδες', '(προεπισκόπηση)' if PRO else '')
