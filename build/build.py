@@ -6,6 +6,7 @@ from selides import SEL, FAQ, EPAG
 R = pathlib.Path(__file__).resolve().parent.parent; S = R/'_site'; PRO = '--proepiskopisi' in sys.argv
 DOM = 'https://selidio.gr'; TIL = '+302107561836'; TEL = '210 756 1836'; EMAIL = 'info@selidio.gr'; ETOS = '2026'
 INSTA = 'https://www.instagram.com/selidio_websites/'
+IXN = '3d640936f3633264b12a0480a998240a'   # κλειδί IndexNow (Bing)
 GA_ID = ''   # G-XXXXXXX, όταν δημιουργηθεί η ιδιότητα
 GSC = 'Mfncx3dYkmuk9sSQRVUdJUsVIFXX6GlvubNtIRv_hXY'   # Search Console, λογαριασμός selidio.digital@gmail.com
 # Φόρμα: δικό της Apps Script στον λογαριασμό selidio.digital@gmail.com. Το κλειδί είναι φρένο για ρομπότ, όχι απόρρητο
@@ -137,5 +138,5 @@ for k in SEL:
 (S/'robots.txt').write_text('User-agent: *\nDisallow: /\n' if PRO else f'User-agent: *\nAllow: /\n\nSitemap: {DOM}/sitemap.xml\n')
 alt = lambda k: ''.join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{DOM}/{SEL[k][x][0]}"/>' for x in ('el', 'en')) if 'en' in SEL[k] else ''
 (S/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(f'<url><loc>{DOM}/{SEL[k][y][0]}</loc>{alt(k)}</url>' for k, y in urls) + '\n</urlset>\n')
-(S/'CNAME').write_text('selidio.gr\n'); (S/'.nojekyll').write_text('')
+(S/'CNAME').write_text('selidio.gr\n'); (S/f'{IXN}.txt').write_text(IXN+'\n'); (S/'.nojekyll').write_text('')
 print('_site:', len(urls), 'σελίδες', '(προεπισκόπηση)' if PRO else '')
