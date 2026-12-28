@@ -6,7 +6,7 @@ from selides import SEL, FAQ, EPAG
 R = pathlib.Path(__file__).resolve().parent.parent; S = R/'_site'; PRO = '--proepiskopisi' in sys.argv
 DOM = 'https://selidio.gr'; TIL = '+302107561836'; TEL = '210 756 1836'; EMAIL = 'info@selidio.gr'; ETOS = '2026'
 GA_ID = ''   # G-XXXXXXX, όταν δημιουργηθεί η ιδιότητα
-GSC = ''     # περιεχόμενο του google-site-verification
+GSC = 'Mfncx3dYkmuk9sSQRVUdJUsVIFXX6GlvubNtIRv_hXY'   # Search Console, λογαριασμός selidio.digital@gmail.com
 # Φόρμα: δικό της Apps Script στον λογαριασμό selidio.digital@gmail.com. Το κλειδί είναι φρένο για ρομπότ, όχι απόρρητο
 KEY = 'k_0U3x0CP5K2EHYgfV3M6X_U5t'
 EXEC = 'https://script.google.com/macros/s/AKfycbwIp1WYoV0yXqHihnKfzkti3qXhOwXWNAL6vgLoziIUQN-I3hB7ntRGRSqe0LdOPcj9/exec'
@@ -14,7 +14,7 @@ e = html.escape
 VL = '<svg class="vl" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>'
 # κλειδί: (όνομα, διεύθυνση, είδος)
 ERGA = {
- 'malliaris': ('malliarisandpartners.gr', 'https://www.malliarisandpartners.gr/', '[[Υγεία και ασφάλεια στην εργασία||Workplace health and safety]]'),
+ 'malliaris': ('malliarisandpartners.gr', 'https://malliarisandpartners.gr/', '[[Υγεία και ασφάλεια στην εργασία||Workplace health and safety]]'),
  'liapis': ('vaiosliapis.gr', 'https://vaiosliapis.gr/', '[[Πολιτικός μηχανικός||Civil engineer]]'),
  'nakou': ('nakoulaw.gr', 'https://nakoulaw.gr/', '[[Δικηγορικό γραφείο||Law office]]'),
  'moudiotis': ('moudiotis.gr', 'https://moudiotis.gr/', '[[Τεχνικό γραφείο οχημάτων||Vehicle engineering office]]'),
