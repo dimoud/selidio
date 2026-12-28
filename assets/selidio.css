@@ -66,7 +66,7 @@ p,ul,ol,dl,dd{margin:0;padding:0}p{text-wrap:pretty}ul,ol{list-style:none}
 .o-k div{position:relative}.o-k em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.4em;border-radius:.6em;background:#d9f4e6;color:#0e5638;font-style:normal;font-size:1.75em;font-weight:700;opacity:0}.o-k svg{width:1.2em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .kn{scale:1.14}.kn .o0{left:35em;top:7em;width:28em;height:60em;border-width:.8em;border-radius:3.8em}.kn .mpb{height:2.6em}.kn .o0 :is(i,span){opacity:0}
 .kn .o1{clip-path:inset(0 28.8em -1.2em 28.8em round 0 0 3em 3em)}.kn .o1 img:first-of-type{transform:translate(-10em,6em) scale(.6)}
-.kn .o2 :is(u,span){opacity:0}.kn .o2 b{transform:translate(13.2em,-.5em)}.kn .o2 strong{transform:translate(3.62em,-.72em) scale(.56);transform-origin:0 0}.o2 strong{transform-origin:0 0}
+.kn .o0 img{height:calc(100% - 2.5em)}.kn .o2 :is(u,span){opacity:0;transition-duration:.14s}.kn .o2 b{transform:translate(13.2em,-.5em)}.kn .o2 strong{transform:translate(3.62em,-.72em) scale(.56);transform-origin:0 0}.o2 strong{transform-origin:0 0}
 .o4 img{transform-origin:0 0}.kn .o4 img{transform:translate(-16.5em,22em) scale(.56)}.o-k{transform-origin:0 0}.kn .o-k{transform:translate(-30.2em,-2.4em) scale(.835)}.kn .o-k em{opacity:1;transition-delay:.55s}
 
 /* υποσελίδες: παράθυρο που ισιώνει */
