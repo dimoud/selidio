@@ -13,11 +13,14 @@ var tx0;n.addEventListener('touchstart',function(e){tx0=e.touches[0].clientX},{p
 var io=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{rootMargin:'0px 0px -7% 0px'});
 $$('[data-r]').forEach(function(x){io.observe(x)});
 /* παράθυρα έργων όπου δεν υπάρχει animation-timeline ή μέσα στη σκηνή: η σελίδα κυλά μία φορά, όταν φανεί */
-if(!red){var ie=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting&&(!x.target.closest('.fl')||x.target.closest('.en'))){x.target.classList.add('vd');ie.unobserve(x.target)}})},{threshold:.55});$$('.er-r').forEach(function(x){ie.observe(x)});
- var fw=$('.fl .er-r');if(fw){new MutationObserver(function(q,o){if(fw.closest('.en')){fw.classList.add('vd');o.disconnect()}}).observe(fw.closest('.fl'),{attributes:true,attributeFilter:['class']})}}
+if(!red){var ie=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add('vd');ie.unobserve(x.target)}})},{threshold:.55});$$('.er-r').forEach(function(x){ie.observe(x)});}
 
 /* η «Επικοινωνία» της κεφαλής μένει στη σελίδα που διαβάζει ο επισκέπτης, όταν έχει δική της φόρμα */
 var ek=$('#epikoinonia');if(ek)$$('.kef a[href$="#epikoinonia"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();ek.scrollIntoView({behavior:red?'auto':'smooth'})})});
+
+/* πρώτη οθόνη: όπου ο περιηγητής δεν έχει animation-timeline, η θέση της κύλισης περνά στη μεταβλητή --h */
+var he=$('.he');if(he&&!red&&!CSS.supports('animation-timeline:view()')){var hr=0,hf=function(){hr=0;var l=he.classList.contains('yp')?innerHeight*.46:he.offsetHeight-innerHeight;he.style.setProperty('--h',Math.max(0,Math.min(1,scrollY/Math.max(1,l))).toFixed(4))};addEventListener('scroll',function(){if(!hr)hr=requestAnimationFrame(hf)},{passive:true});hf()}
+var pr=$('.par');if(pr)setTimeout(function(){pr.classList.add('is-in')},120);
 
 /* πριν / μετά */
 var pm=$('.pm');if(pm){var ip=$('input',pm),st=function(v){pm.style.setProperty('--x',v+'%')},ag=red;ip.addEventListener('input',function(){ag=true;st(ip.value)});

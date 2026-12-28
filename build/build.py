@@ -5,12 +5,14 @@ import re, sys, json, html, shutil, hashlib, pathlib, posixpath
 from selides import SEL, FAQ, EPAG
 R = pathlib.Path(__file__).resolve().parent.parent; S = R/'_site'; PRO = '--proepiskopisi' in sys.argv
 DOM = 'https://selidio.gr'; TIL = '+302107561836'; TEL = '210 756 1836'; EMAIL = 'info@selidio.gr'; ETOS = '2026'
+INSTA = 'https://www.instagram.com/selidio_websites/'
 GA_ID = ''   # G-XXXXXXX, όταν δημιουργηθεί η ιδιότητα
 GSC = 'Mfncx3dYkmuk9sSQRVUdJUsVIFXX6GlvubNtIRv_hXY'   # Search Console, λογαριασμός selidio.digital@gmail.com
 # Φόρμα: δικό της Apps Script στον λογαριασμό selidio.digital@gmail.com. Το κλειδί είναι φρένο για ρομπότ, όχι απόρρητο
 KEY = 'k_0U3x0CP5K2EHYgfV3M6X_U5t'
 EXEC = 'https://script.google.com/macros/s/AKfycbwIp1WYoV0yXqHihnKfzkti3qXhOwXWNAL6vgLoziIUQN-I3hB7ntRGRSqe0LdOPcj9/exec'
 e = html.escape
+INS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.1" cy="6.9" r=".9"/></svg>'
 VL = '<svg class="vl" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>'
 # κλειδί: (όνομα, διεύθυνση, είδος)
 ERGA = {
@@ -39,7 +41,7 @@ def ergo(k, a, extra=''):
             f'<div class="er-t"><h2>{o}</h2><p>{x}</p>{extra}<a class="op" href="{u}" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">[[Άνοιγμα||Open]]{VL}</a></div></article>')
 def fyllo(i, k, a):
     o, u, _ = ERGA[k]
-    return (f'<div class="fl fl-i" style="--i:{i}"><picture><source media="(max-aspect-ratio:4/5)" srcset="{a}erga/{k}-k.webp" width="800" height="1680"><img src="{a}erga/{k}-f.webp" width="2000" height="1125" {"fetchpriority=low" if i==1 else "loading=lazy"} alt="[[Η ιστοσελίδα||The website]] {o}"></picture>'
+    return (f'<div class="fl fl-i" style="--i:{i}"><picture><source media="(max-width:700px)" srcset="{a}erga/{k}-k.webp" width="800" height="1680"><img src="{a}erga/{k}-f.webp" width="2000" height="1125" loading="lazy" alt="[[Η ιστοσελίδα||The website]] {o}"></picture>'
             f'<a class="k k3 fl-n" href="{u}" target="_blank" rel="noopener">{o}{VL}</a></div>')
 AGK = {'erga': 'erga', 'times': 'times', 'epikoinonia': 'epikoinonia'}   # ενότητες της αρχικής, όχι χωριστές σελίδες
 def sx(pros, apo):   # σχετική διεύθυνση από φάκελο σε φάκελο
@@ -52,7 +54,7 @@ def url(k, en, apo):
 def faq(k): return ''.join(f'<details name="faq"><summary>{q}</summary><p>{w}</p></details>' for q, w in FAQ[k])
 def adeio(s): return re.sub(r'<[^>]+>', '', s).replace('&nbsp;', ' ')
 
-ORG = {'@type': ['Organization', 'ProfessionalService'], '@id': DOM+'/#org', 'name': 'Selidio', 'alternateName': ['Σελίδιο', 'Selidio Designs'], 'url': DOM+'/', 'logo': DOM+'/assets/sima/app-512.png', 'image': DOM+'/assets/og.jpg', 'telephone': TIL, 'email': EMAIL,
+ORG = {'@type': ['Organization', 'ProfessionalService'], '@id': DOM+'/#org', 'name': 'Selidio', 'alternateName': ['Σελίδιο', 'Selidio Designs'], 'url': DOM+'/', 'logo': DOM+'/assets/sima/app-512.png', 'image': DOM+'/assets/og.jpg', 'telephone': TIL, 'email': EMAIL, 'sameAs': [INSTA],
        'knowsLanguage': ['el', 'en'], 'areaServed': [{'@type': 'Country', 'name': 'Ελλάδα'}, {'@type': 'Country', 'name': 'Κύπρος'}, {'@type': 'Place', 'name': 'Ευρωπαϊκή Ένωση'}], 'address': {'@type': 'PostalAddress', 'addressLocality': 'Αθήνα', 'addressCountry': 'GR'}}
 def ld(k, en, tit, per, p, src):
     u = DOM+'/'+p; g = [ORG, {'@type': 'WebSite', '@id': DOM+'/#site', 'url': DOM+'/', 'name': 'Selidio', 'inLanguage': ['el', 'en'], 'publisher': {'@id': DOM+'/#org'}},
@@ -70,14 +72,20 @@ def keim(k):
     s = (R/f"src/{SEL[k].get('src', k)}.html").read_text(); v = SEL[k].get('v')
     if v: s = s.replace('{{H}}', v['H']).replace('{{LD}}', v['LD']).replace('{{ER}}', v['ER']).replace('{{H2}}', v['H2']).replace('{{LI}}', ''.join(f'<li><div>{x}<span>{y}</span></div></li>' for x, y in v['LI']))
     return s
-def epag(a):   # κάρτες επαγγελμάτων, μόνο στα ελληνικά
-    return '[[<section class="e xa"><div class="w"><div class="ti" data-r><h2>Ανά επάγγελμα</h2></div><div class="ep">' + ''.join(f'<a href="{{{{u:{x}}}}}" data-r style="--i:{n}"><span class="im"><img src="{a}erga/{SEL[x]["v"]["ER"]}-f.webp" width="2000" height="1125" alt="" loading="lazy"></span><h3>{SEL[x]["el"][3]}{VL}</h3></a>' for n, x in enumerate(EPAG)) + '</div></div></section>||]]'
+EIK = json.loads((R/'src/_eik.json').read_text())
+POI = [('Δικηγόροι', 'Lawyers', 'dikigoroi'), ('Μηχανικοί', 'Engineers', 'michanikoi'), ('Κομμωτήρια', 'Hair salons', 'kommotiria'), ('Ψυχολόγοι και coaches', 'Psychologists and coaches', 'psychologoi'), ('Σύμβουλοι', 'Consultants', None), ('Σχολεία', 'Schools', None)]
+def poioi(en, ap):   # λωρίδα επαγγελμάτων· στα ελληνικά όσα έχουν σελίδα είναι σύνδεσμοι
+    o = ''
+    for n, (el, ag, k) in enumerate(POI):
+        x = EIK.get('Coaches' if k == 'psychologoi' else el); t = f'{x}<h3>{ag if en else el}{VL if k and not en else ""}</h3>'
+        o += f'<li data-r style="--i:{n}">' + (f'<a href="{url(k, en, ap)}">{t}</a>' if k and not en else f'<div>{t}</div>') + '</li>'
+    return f'<ul class="poi">{o}</ul>'
 def selida(k, en, vh):
     p, tit, per, nm = SEL[k]['en' if en else 'el']; ap = p if k != 'x404' else None; b = '../'*p.count('/') if k != 'x404' else '/'; a = b+'assets/'; v = '?v='+vh; src = keim(k)
     for _ in range(3): src = re.sub(r'\{\{>(\w+)\}\}', lambda m: part(m[1]), src)
     s = re.sub(r'\{\{FYLLO:(\d):(\w+)\}\}', lambda m: fyllo(int(m[1]), m[2], a), src)
     s = re.sub(r'\{\{ERGO:(\w+)\}\}', lambda m: ergo(m[1], a), s); s = re.sub(r'\{\{ERGA:([\w,]+)\}\}', lambda m: ''.join(ergo(x, a) for x in m[1].split(',')), s)
-    s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{EPAG}}', epag(a))
+    s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{POIOI}}', poioi(en, ap))
     s = s.replace('{{COOK}}', '[[Αν το επιτρέψετε, το Google Analytics βάζει cookies για να μετρά ποιες σελίδες διαβάζονται. Χωρίς την άδειά σας δεν φορτώνει. <button class="k k2" type="button" data-cc-reset>Αλλαγή επιλογής</button>||If you allow it, Google Analytics sets cookies to count which pages are read. Without your permission it does not load. <button class="k k2" type="button" data-cc-reset>Change your choice</button>]]' if GA_ID else '[[Η ιστοσελίδα δεν χρησιμοποιεί cookies.||This website does not use cookies.]]')
     if k not in ('arxiki', 'x404'):
         psi = f'<nav class="psi" aria-label="[[Διαδρομή||Breadcrumb]]"><a href="{url("arxiki", en, ap)}">[[Αρχική||Home]]</a><span aria-hidden="true">/</span>' + (f'<a href="{{{{u:{SEL[k]["pa"]}}}}}">{SEL[SEL[k]["pa"]]["en" if en else "el"][3]}</a><span aria-hidden="true">/</span>' if 'pa' in SEL[k] else '') + f'<span aria-current="page">{nm}</span></nav>'
@@ -92,7 +100,7 @@ def selida(k, en, vh):
     nav = ''.join(ypo(x) for x in NAV) + f'<a class="gl lang-btn" data-lang="{gx}" href="{ge}" lang="{gx}" hreflang="{gx}">{"Ελληνικά" if en else "English"}</a>'
     fo = url('epikoinonia', en, ap)
     ft = lambda t, ks: f'<div><ul aria-label="{t}">' + ''.join(f'<li>{li(x)}</li>' for x in ks if x in SEL and (not en or 'en' in SEL[x])) + '</ul></div>'
-    foot = (f'<footer><div class="w"><div class="st"><a class="sima" href="{url("arxiki", en, ap)}" aria-label="Selidio">{LOGO("skouro", a)}</a><p>[[Αθήνα, με εξυπηρέτηση πανελλαδικά και ΕΕ||Athens, serving Greece and the EU]]</p>{li("aporrito")}</div>'
+    foot = (f'<footer><div class="w"><div class="st"><a class="sima" href="{url("arxiki", en, ap)}" aria-label="Selidio">{LOGO("skouro", a)}</a><p>[[Αθήνα, με εξυπηρέτηση πανελλαδικά και ΕΕ||Athens, serving Greece and the EU]]</p><a class="ins" href="{INSTA}" target="_blank" rel="me noopener">{INS}Instagram</a>{li("aporrito")}</div>'
             + ft('[[Υπηρεσίες||Services]]', NAV[:4]) + ('' if en else ft('Ανά επάγγελμα', EPAG)) + f'</div>{ypografi()}</footer>')
     s = L(s.replace('{{vl}}', VL) + '\x00' + foot, en)
     s = s.replace('{{u:epikoinonia#}}', '#epikoinonia' if 'id="epikoinonia"' in s else fo)
@@ -109,14 +117,14 @@ def selida(k, en, vh):
 <html lang="{'en' if en else 'el'}"{f' data-ga="{GA_ID}"' if GA_ID else ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(tit)}</title><meta name="description" content="{e(per)}">
 <meta name="robots" content="{robots}">{f'<link rel="canonical" href="{can}">' if k != 'x404' else ''}{hl if k != 'x404' else ''}
-<meta name="theme-color" content="#ffffff"><link rel="icon" href="{a}sima/favicon.svg" type="image/svg+xml"><link rel="icon" href="{a}sima/favicon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="{a}sima/app-180.png">{f'<meta name="google-site-verification" content="{GSC}">' if GSC else ''}
+<meta name="theme-color" content="#0b1a45"><link rel="icon" href="{a}sima/favicon.svg" type="image/svg+xml"><link rel="icon" href="{a}sima/favicon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="{a}sima/app-180.png">{f'<meta name="google-site-verification" content="{GSC}">' if GSC else ''}
 <meta property="og:type" content="website"><meta property="og:locale" content="{'en_GB' if en else 'el_GR'}"><meta property="og:site_name" content="Selidio"><meta property="og:url" content="{can}"><meta property="og:title" content="{e(tit)}"><meta property="og:description" content="{e(per)}"><meta property="og:image" content="{DOM}/assets/og{'-en' if en else ''}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{a}grammata/manrope-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{a}grammata/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{a}selidio.css{v}"><link rel="stylesheet" href="{a}selidio-credit.css{v}">
 <script>(function(r){{r.className=matchMedia('(prefers-reduced-motion:reduce)').matches?'js':'js kin';setTimeout(function(){{if(!r.classList.contains('is-ok'))r.className=''}},3500)}})(document.documentElement)</script>
 <script type="application/ld+json">{ld(k, en, tit, per, p, src)}</script></head><body>
 <a class="skip skip-link" href="#kyrio">{'Skip to content' if en else 'Μετάβαση στο περιεχόμενο'}</a>
-<header class="kef"><div class="w"><a class="sima" href="{url('arxiki', en, ap)}" aria-label="Selidio">{LOGO('anoixto', a)}</a>
+<header class="kef"><div class="w"><a class="sima" href="{url('arxiki', en, ap)}" aria-label="Selidio">{LOGO('skouro', a)}</a>
 <button class="men" id="hamburger" type="button" aria-label="{'Menu' if en else 'Μενού'}" data-a="{'Menu' if en else 'Μενού'}" data-b="{'Close menu' if en else 'Κλείσιμο μενού'}" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h18"/><path d="M4 17h18"/></svg></button>
 <nav id="navLinks" aria-label="{'Main menu' if en else 'Κύριο μενού'}">{nav}<a class="k k1" href="{fo}">{'Contact' if en else 'Επικοινωνία'}</a></nav></div></header>
 <main id="kyrio">{main}</main>
