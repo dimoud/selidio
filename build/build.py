@@ -65,6 +65,7 @@ def ld(k, en, tit, per, p, src):
 
 def keim(k):
     s = (R/f"src/{SEL[k].get('src', k)}.html").read_text(); v = SEL[k].get('v')
+    s = s.replace('{{K}}', k)
     if v: s = s.replace('{{H}}', v['H']).replace('{{LD}}', v['LD']).replace('{{ER}}', v['ER']).replace('{{H2}}', v['H2']).replace('{{LI}}', ''.join(f'<li><div>{x}<span>{y}</span></div></li>' for x, y in v['LI']))
     return s
 EIK = json.loads((R/'src/_eik.json').read_text())
@@ -75,11 +76,24 @@ def poioi(en, ap):   # λωρίδα επαγγελμάτων· στα ελλην
         x = EIK.get('Coaches' if k == 'psychologoi' else el); t = f'{x}<h3>{ag if en else el}{VL if k and not en else ""}</h3>'
         o += f'<li data-r style="--i:{n}">' + (f'<a href="{url(k, en, ap)}">{t}</a>' if k and not en else f'<div>{t}</div>') + '</li>'
     return f'<ul class="poi">{o}</ul>'
+# PageSpeed Insights, κινητό, ζωντανές σελίδες (29/12/2026)· αλλάζουν μόνο με νέα μέτρηση
+METR = json.loads((R/'src/_metriseis.json').read_text())
+def metr():
+    r = 45; per = 2*3.14159265*r
+    dl = lambda n, i: f'<div class="dl" style="--v:{n/100};--i:{i}"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="{r}"/><circle cx="52" cy="52" r="{r}" pathLength="1"/></svg><b>{n}</b></div>'
+    E = {**ERGA, 'selidio': ('selidio.gr', '', '[[Η σελίδα που βλέπετε||The one you are on]]')}
+    H = ('[[Ταχύτητα||Speed]]', '[[Προσβασιμότητα||Accessibility]]', '[[Τεχνικό SEO||Technical SEO]]')
+    o = ''.join(f'<li data-r><h3>{E[k][0]}<small>{E[k][2]}</small></h3>' + ''.join(f'<div class="mt"><span>{H[i]}</span>{dl(n, i)}</div>' for i, n in enumerate(v)) + '</li>' for k, v in METR.items())
+    return f'<section class="e" id="metriseis"><div class="w mw"><div class="ti" data-r><h2>[[Μετρημένες στο κινητό||Measured on a phone]]</h2><p class="l">[[Βαθμοί στα 100 από το PageSpeed Insights της Google, Δεκέμβριος 2026.||Scores out of 100 from Google PageSpeed Insights, December 2026.]]</p></div><ul class="me">{o}</ul></div></section>'
+def syggenika(k, en, ap):   # «Δείτε και»: οι άλλες υπηρεσίες
+    T = {'istoselides': '[[Από μία σελίδα ως πλήρη παρουσίαση||From one page to a full site]]', 'rantevou': '[[Κρατήσεις στη δική σας σελίδα||Bookings on your own site]]', 'seo': '[[Για να σας βρίσκουν||So that people find you]]', 'ananeosi': '[[Για ιστοσελίδα που πάλιωσε||For a website that has aged]]'}
+    return '<nav class="e sg" aria-label="[[Άλλες υπηρεσίες||Other services]]"><div class="w">' + ''.join(f'<a href="{url(x, en, ap)}"><b>{SEL[x]["en" if en else "el"][3]}{VL}</b><span>{t}</span></a>' for x, t in T.items() if x not in (k, SEL[k].get('pa'))) + '</div></nav>'
 def selida(k, en, vh):
     p, tit, per, nm = SEL[k]['en' if en else 'el']; ap = p if k != 'x404' else None; b = '../'*p.count('/') if k != 'x404' else '/'; a = b+'assets/'; v = '?v='+vh; src = keim(k)
     for _ in range(3): src = re.sub(r'\{\{>(\w+)\}\}', lambda m: part(m[1]), src)
     s = re.sub(r'\{\{FYLLA:([\w,]+)\}\}', lambda m: ''.join(fyllo(i, k, a) for i, k in enumerate(m[1].split(','))), src)
-    s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{POIOI}}', poioi(en, ap))
+    s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{POIOI}}', poioi(en, ap)).replace('{{MET}}', metr()).replace('{{SXE}}', syggenika(k, en, ap))
+    s = re.sub(r'\{\{SEL:(\w+)\}\}', lambda m: ' selected' if m[1] == k else '', s)
     s = s.replace('{{COOK}}', '[[Αν το επιτρέψετε, το Google Analytics βάζει cookies για να μετρά ποιες σελίδες διαβάζονται. Χωρίς την άδειά σας δεν φορτώνει. <button class="k k2" type="button" data-cc-reset>Αλλαγή επιλογής</button>||If you allow it, Google Analytics sets cookies to count which pages are read. Without your permission it does not load. <button class="k k2" type="button" data-cc-reset>Change your choice</button>]]' if GA_ID else '[[Η ιστοσελίδα δεν χρησιμοποιεί cookies.||This website does not use cookies.]]')
     if k not in ('arxiki', 'x404'):
         psi = f'<nav class="psi" aria-label="[[Διαδρομή||Breadcrumb]]"><a href="{url("arxiki", en, ap)}">[[Αρχική||Home]]</a><span aria-hidden="true">/</span>' + (f'<a href="{{{{u:{SEL[k]["pa"]}}}}}">{SEL[SEL[k]["pa"]]["en" if en else "el"][3]}</a><span aria-hidden="true">/</span>' if 'pa' in SEL[k] else '') + f'<span aria-current="page">{nm}</span></nav>'

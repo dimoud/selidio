@@ -22,6 +22,9 @@ if(tri&&!red){var mo=function(){var p=scrollY/Math.max(1,he.offsetHeight-innerHe
 if(he&&!red&&!CSS.supports('animation-timeline:view()')){var hr=0,hf=function(){hr=0;var l=he.classList.contains('yp')?innerHeight*.46:he.offsetHeight-innerHeight;he.style.setProperty('--h',Math.max(0,Math.min(1,scrollY/Math.max(1,l))).toFixed(4))};addEventListener('scroll',function(){if(!hr)hr=requestAnimationFrame(hf)},{passive:true});hf()}
 var pr=$('.par');if(pr)setTimeout(function(){pr.classList.add('is-in')},120);
 
+/* αυτοέλεγχος ανακατασκευής */
+var ch=$('.ch');if(ch){var cp=$$('input',ch),cr=$('.ch-r p',ch),cu=function(){var n=cp.filter(function(x){return x.checked}).length;$('.ch-m i',ch).style.setProperty('--p',n/cp.length);var t=cr.dataset['t'+(n===0?0:n<2?1:n<4?2:3)];if(cr.textContent!==t)cr.textContent=t};cp.forEach(function(x){x.addEventListener('change',cu)});cu()}
+
 /* πριν / μετά */
 var pm=$('.pm');if(pm){var ip=$('input',pm),st=function(v){pm.style.setProperty('--x',v+'%')},ag=red;ip.addEventListener('input',function(){ag=true;st(ip.value)});
  new IntersectionObserver(function(l,o){if(!l[0].isIntersecting||ag)return;o.disconnect();var t0=performance.now();(function k(t){if(ag)return;var x=Math.max(0,Math.min(1,(t-t0-500)/3200)),v=52+34*Math.sin(x*Math.PI*2)*(1-x*.35);st(v);ip.value=v;if(x<1)requestAnimationFrame(k)})(t0)},{threshold:.7}).observe(pm)}
