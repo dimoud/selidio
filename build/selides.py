@@ -52,8 +52,8 @@ SEL = {
  'erotiseis': {
   'el': ('erotiseis/', 'Συχνές ερωτήσεις για την κατασκευή ιστοσελίδας | Selidio', 'Απαντήσεις για το κόστος, τη φιλοξενία, τα κείμενα, τη διαχείριση, τα online ραντεβού, τη Google και την ανακατασκευή παλιάς ιστοσελίδας.', 'Ερωτήσεις'),
   'en': ('en/questions/', 'Common questions about building a website | Selidio', 'Answers about cost, hosting, text, management, online booking, Google and the redesign of an old website, before you decide.', 'Questions')},
- 'kostos': {'el': ('kostos-kataskevis-istoselidas/', 'Κόστος κατασκευής ιστοσελίδας και υπολογιστής τιμής | Selidio', 'Κόστος κατασκευής ιστοσελίδας: landing page 250 €, πλήρης ιστοσελίδα 450 €, online ραντεβού, διαχείριση, SEO. Υπολογιστής τιμής και δωρεάν φιλοξενία.', 'Τιμές'),
-  'en': ('en/website-cost/', 'Website cost and price calculator | Selidio', 'Website cost: landing page €250, full website €450, online booking, management panel and SEO. Price calculator and free hosting.', 'Pricing')},
+ 'kostos': {'el': ('kostos-kataskevis-istoselidas/', 'Κόστος κατασκευής ιστοσελίδας και υπολογιστής τιμής | Selidio', 'Κόστος κατασκευής ιστοσελίδας: landing page @L €, πλήρης ιστοσελίδα @S €, online ραντεβού, διαχείριση, SEO. Υπολογιστής τιμής και δωρεάν φιλοξενία.', 'Τιμές'),
+  'en': ('en/website-cost/', 'Website cost and price calculator | Selidio', 'Website cost: landing page €@L, full website €@S, online booking, management panel and SEO. Price calculator and free hosting.', 'Pricing')},
  'nea': {'el': ('nea/', 'Νέα για ιστοσελίδες, Google και ChatGPT | Selidio', 'Άρθρα για το υλικό μιας ιστοσελίδας, την εμφάνιση στη Google και την αναφορά μιας επιχείρησης στις απαντήσεις του ChatGPT.', 'Νέα')},
  'aporrito': {'el': ('aporrito/', 'Απόρρητο και cookies | Selidio', 'Ποια στοιχεία συλλέγει η φόρμα επικοινωνίας του selidio.gr, πού φυλάσσονται, για πόσο και πώς ζητάτε τη διαγραφή τους.', 'Απόρρητο'),
   'en': ('en/privacy/', 'Privacy and cookies | Selidio', 'What the selidio.gr contact form collects, where it is kept, for how long, and how to ask for it to be deleted.', 'Privacy')},

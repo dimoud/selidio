@@ -61,7 +61,7 @@ def faq(k):   # έως 4: ανοιχτές κάρτες. Περισσότερε�
     if len(q) < 5: return f'<div class="fs fs{len(q)}">' + ''.join(f'<div data-r style="--i:{n}"><h3>{x}</h3><p>{y}</p></div>' for n, (x, y) in enumerate(q)) + '</div>'
     d = lambda xs: '<div>' + ''.join(f'<details name="faq"><summary>{x}</summary><p>{y}</p></details>' for x, y in xs) + '</div>'
     m = (len(q)+1)//2; return f'<div class="fq">{d(q[:m])}{d(q[m:])}</div>'
-def keimeno(k): return '<section class="e kx-e"><div class="w kx kx' + str(len(KEIM[k])) + '">' + ''.join(f'<div data-r style="--i:{n%3}"><h2>{t}</h2>' + ''.join(f'<p>{x}</p>' for x in ps) + '</div>' for n, (t, ps) in enumerate(KEIM[k])) + '</div></section>'
+def keimeno(k): return '<section class="e kx-e"><div class="w kx kx' + str(len(KEIM[k])) + '">' + ''.join(f'<div data-r style="--i:{n%3}"><h3>{t}</h3>' + ''.join(f'<p>{x}</p>' for x in ps) + '</div>' for n, (t, ps) in enumerate(KEIM[k])) + '</div></section>'
 def arthro(h):   # εισαγωγή, μετά κάθε ενότητα σε δική της κάρτα
     x = re.split(r'(?=<h2>)', h); return x[0], ''.join(f'<section>{y.strip()}</section>' for y in x[1:])
 def adeio(s): return re.sub(r' ?<a .*?</a>|<[^>]+>', '', s).replace('&nbsp;', ' ')
@@ -116,17 +116,35 @@ def karteles(en, ap, a):
     pn = ''.join(f'<div class="ep-p{" on" if n == 0 else ""}" role="tabpanel" id="ep-{k}" aria-labelledby="ek-{k}" style="--c:{EPX[k][1]}"><div class="ep-k"><h3>{t}</h3><ul>' + ''.join(f'<li>{TK}{x}</li>' for x in EPX[k][2]) + '</ul>' + ('' if en else f'<a class="k k1" href="{url(k, en, ap)}">{dict(KTS)[k]}</a>') + f'</div><div class="ep-o">{par(EPX[k][0], a, 0)}{kin(EPX[k][0], a)}</div></div>' for n, (k, t, _, _, _) in enumerate(EPL))
     return f'<div class="ep"><div class="ep-t" role="tablist" aria-label="[[Επαγγέλματα||Professions]]">{kt}</div><div class="ep-g">{pn}</div></div>'
 # τιμές χωρίς ΦΠΑ (εντολή 29/12/2026). Μία πηγή: υπολογιστής, σύνολα, δομημένα δεδομένα
-TIM = {'landing': 250, 'site': 450, 'rantevou': 150, 'diax': 200, 'seo': 250}
+# Εορταστικές προσφορές, χωρίς ημερομηνία λήξης (εντολή 29/12/2026). Όταν τελειώσουν: GIO = False, και μπαίνουν οι κανονικές τιμές
+KAN = {'landing': 340, 'site': 550, 'rantevou': 230, 'diax': 290, 'seo': 340}
+EOR = {'landing': 250, 'site': 450, 'rantevou': 150, 'diax': 200, 'seo': 250}
+GIO = '--kanonikes' not in sys.argv
+TIM = EOR if GIO else KAN
+SKO = '<svg class="sko" viewBox="0 0 120 96" aria-hidden="true"><path fill="#d8202f" d="M16 72C18 34 44 8 74 12c16 2 28 16 32 34l-14 4c-2-8-6-13-11-14 7 10 10 22 10 36z"/><path fill="#a91422" d="M81 36c7 10 10 22 10 36H70c4-14 4-26-2-38 5-1 9 0 13 2z"/><rect x="8" y="66" width="92" height="22" rx="11" fill="#fff"/><path fill="#dfe8f8" d="M12 80c20 5 64 5 84 0-2 5-6 8-10 8H20c-4 0-7-3-8-8z"/><circle cx="101" cy="52" r="12" fill="#fff"/><path fill="#dfe8f8" d="M91 57c6 5 14 5 21-1-2 5-6 8-11 8s-8-3-10-7z"/></svg>'
+eu = lambda n, pl='': f'[[{pl}{n}&nbsp;€||{pl}€{n}]]'
+meta_ = lambda k, pl='': '<small class="mt">[[Προσφορά||Offer]]</small>' if GIO else ''
+def giorti(): return f'<p class="gio">{SKO}<span><b>[[Εορταστικές προσφορές||Holiday offers]]</b></span></p>' if GIO else ''
+PAK = [('landing', 'Landing page', '[[Μία σελίδα με τα βασικά.||One page with the essentials.]]', ('[[Υπηρεσία, φωτογραφίες, στοιχεία||Service, photos, details]]', '[[Φόρμα επικοινωνίας||Contact form]]', '[[Σχεδίαση από την αρχή, για υπολογιστή και κινητό||Designed from scratch, for computers and phones]]', '[[Δήλωση στη Google και στο Bing||Submitted to Google and Bing]]')),
+ ('site', '[[Πλήρης ιστοσελίδα||Full website]]', '[[Όσα έχει η landing page, με υποσελίδες.||Everything in the landing page, plus subpages.]]', ('[[Σελίδα για κάθε υπηρεσία||A page for each service]]', '[[Έργα με φωτογραφίες||Past work with photos]]', '[[Σελίδα εταιρείας||About page]]', '[[Επικοινωνία με χάρτη και ωράριο||Contact with map and opening hours]]'))]
+PRS = [('rantevou', '[[Online ραντεβού||Online booking]]', '[[Κράτηση στις ελεύθερες ώρες σας, email επιβεβαίωσης, σύνδεση με το Google Calendar.||Booking in your free time slots, confirmation emails, Google Calendar.]]', '<a href="{{u:rantevou}}">[[Λειτουργίες||Features]]</a>'),
+ ('diax', '[[Πίνακας διαχείρισης||Management panel]]', '[[Αλλαγή κειμένων, τιμών και φωτογραφιών και ανάρτηση νέων, από υπολογιστή ή κινητό.||Change text, prices and photos and post news, from a computer or a phone.]]', ''),
+ ('seo', '[[SEO και GEO||SEO and GEO]]', '[[Έρευνα αναζητήσεων, έλεγχος ανταγωνισμού, κείμενα και τίτλοι ανά υπηρεσία, δομημένα δεδομένα.||Search research, competitor check, text and titles for each service, structured data.]]', '<a href="{{u:seo}}">[[Περιγραφή||Description]]</a>')]
+def paketa():
+    TK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500l3.400 3.400L13 5"/></svg>'; F = '<i>[[+ ΦΠΑ||+ VAT]]</i>'
+    tm = lambda k, pl='': f'<p class="pk-t"><b>{eu(TIM[k], pl)}</b>{F}{meta_(k, pl)}</p>'
+    return ('<div class="pk">' + ''.join(f'<div class="pk-v" data-r style="--i:{n}">{SKO if GIO else ""}<h3>{t}</h3><p>{w}</p>{tm(k)}<ul>' + ''.join(f'<li>{TK}{x}</li>' for x in xs) + '</ul></div>' for n, (k, t, w, xs) in enumerate(PAK))
+      + '</div><h3 class="pk-h" data-r>[[Προσθήκες||Extras]]</h3><div class="pk pk3">' + ''.join(f'<div data-r style="--i:{n}"><h4>{t}</h4>{tm(k, "+")}<p>{w} {a}</p></div>' for n, (k, t, w, a) in enumerate(PRS)) + '</div>')
 def ypologistis():
-    eu = lambda n, pl='': f'[[{pl}{n}&nbsp;€||{pl}€{n}]]'; F = '<i>[[+ ΦΠΑ||+ VAT]]</i>'
-    b = lambda k, t, w, c: f'<label><input type="radio" name="yp-b" value="{TIM[k]}" data-t="{t}"{" checked" if c else ""}><span><b>{t}</b><small>{w}</small></span><em>{eu(TIM[k])}{F}</em></label>'
-    x = lambda k, t, w: f'<label><input type="checkbox" value="{TIM[k]}" data-t="{t}"><span><b>{t}</b><small>{w}</small></span><em>{eu(TIM[k], "+")}{F}</em></label>'
+    F = '<i>[[+ ΦΠΑ||+ VAT]]</i>'
+    b = lambda k, t, w, c: f'<label><input type="radio" name="yp-b" value="{TIM[k]}" data-t="{t}"{" checked" if c else ""}><span><b>{t}</b><small>{w}</small></span><em>{eu(TIM[k])}{F}{meta_(k)}</em></label>'
+    x = lambda k, t, w: f'<label><input type="checkbox" value="{TIM[k]}" data-t="{t}"><span><b>{t}</b><small>{w}</small></span><em>{eu(TIM[k], "+")}{F}{meta_(k, "+")}</em></label>'
     s0 = TIM['site']
-    return ('<div class="yp-k"><div class="yp-e"><fieldset><legend>[[Ιστοσελίδα||Website]]</legend>'
+    return (giorti() + '<div class="yp-k"><div class="yp-e"><fieldset><legend>[[Ιστοσελίδα||Website]]</legend>'
       + b('landing', 'Landing page', '[[Μία σελίδα με τα βασικά||One page with the essentials]]', 0) + b('site', '[[Πλήρης ιστοσελίδα||Full website]]', '[[Με υποσελίδες για υπηρεσίες και έργα||With subpages for services and work]]', 1)
       + '</fieldset><fieldset><legend>[[Προσθήκες||Extras]]</legend>'
       + x('rantevou', '[[Online ραντεβού||Online booking]]', '[[Κρατήσεις και Google Calendar||Bookings and Google Calendar]]') + x('diax', '[[Πίνακας διαχείρισης||Management panel]]', '[[Αλλαγές από εσάς||Changes made by you]]') + x('seo', '[[SEO και GEO||SEO and GEO]]', '[[Για Google και ChatGPT||For Google and ChatGPT]]')
-      + f'</fieldset></div><div class="yp-s"><p class="yp-t">[[Σύνολο||Total]]</p><p class="yp-n" role="status" aria-live="polite"><small>[[από||from]]</small><b data-sy>{eu(s0)}</b><span>[[+ ΦΠΑ||+ VAT]]</span></p>'
+      + f'</fieldset></div><div class="yp-s">{SKO if GIO else ""}<p class="yp-t">[[Σύνολο||Total]]</p><p class="yp-n" role="status" aria-live="polite"><small>[[από||from]]</small><b data-sy>{eu(s0)}</b><span>[[+ ΦΠΑ||+ VAT]]</span></p>'
       + '<ul><li>[[Φιλοξενία||Hosting]]<b>[[0&nbsp;€||€0]]</b></li><li>[[Μηνιαίο κόστος||Monthly cost]]<b>[[0&nbsp;€||€0]]</b></li><li>[[Ετήσιο κόστος||Yearly cost]]<b>[[0&nbsp;€||€0]]</b></li></ul><p class="yp-d">[[Λύσεις για δωρεάν φιλοξενία. Πληρώνετε μόνο το όνομα της ιστοσελίδας (domain).||Free hosting options. You only pay for your domain name.]]</p><a class="k k1" href="#epikoinonia" data-yp="[[Από τον υπολογιστή κόστους||From the cost calculator]]">[[Αποστολή επιλογών||Send my choices]]</a></div></div>')
 KTS = [('landing', 'Κατασκευή landing page'), ('dikigoroi', 'Κατασκευή ιστοσελίδας για δικηγόρους'), ('michanikoi', 'Κατασκευή ιστοσελίδας για μηχανικούς'), ('kommotiria', 'Κατασκευή ιστοσελίδας για κομμωτήρια'), ('iatreia', 'Κατασκευή ιστοσελίδας για ιατρεία'), ('psychologoi', 'Κατασκευή ιστοσελίδας για ψυχολόγους'), ('symvouloi', 'Κατασκευή ιστοσελίδας για συμβούλους'), ('sxoleia', 'Κατασκευή ιστοσελίδας για σχολεία')]
 NXR = {'emfanisi': ('#dbe7ff', '#a9ccff', ''), 'chatgpt': ('#0b6573', '#1c9fd0', '#fff'), 'yliko': ('#fbe3a4', '#ffab7d', '')}   # φόντο και χρώμα κειμένου ανά άρθρο
@@ -139,12 +157,12 @@ def karouzel(ap):
     return f'<section class="e" id="nea"><div class="w ti" data-r><h2>Νέα</h2></div>{nea(ks, ap, kl="nc")}<div class="nb-k">{b("Προηγούμενο άρθρο", "M10 3L5 8l5 5")}' + ''.join(f'<i{" class=on" if n == 0 else ""}></i>' for n in range(len(ks))) + f'{b("Επόμενο άρθρο", "M6 3l5 5-5 5")}</div></section>'
 def omades(): return ''.join(f'<div class="eo"><h2>{t}</h2><div>' + ''.join(f'<details name="faq"><summary>{q}</summary><p>{w}</p></details>' for q, w in xs) + '</div></div>' for t, xs in OMAD)
 def selida(k, en, vh):
-    p, tit, per, nm = SEL[k]['en' if en else 'el']; ap = p if k != 'x404' else None; b = '../'*p.count('/') if k != 'x404' else '/'; a = b+'assets/'; v = '?v='+vh; src = keim(k)
+    p, tit, per, nm = SEL[k]['en' if en else 'el']; per = per.replace('@L', str(TIM['landing'])).replace('@S', str(TIM['site'])); ap = p if k != 'x404' else None; b = '../'*p.count('/') if k != 'x404' else '/'; a = b+'assets/'; v = '?v='+vh; src = keim(k)
     for _ in range(3): src = re.sub(r'\{\{>(\w+)\}\}', lambda m: part(m[1]), src)
     s = re.sub(r'\{\{ZI:([\w,]+)\}\}', lambda m: '<ul class="zi zp">' + ''.join(deigma(x, a) for x in m[1].split(',')) + '</ul>', src)
     s = re.sub(r'\{\{ZI1:(\w+)\}\}', lambda m: deigma(m[1], a), s)
     if '{{SXED}}' in s: s = s.replace('{{SXED}}', EIK[next(x[2] for x in EPL if x[0] == k)].replace('<svg ', '<svg class="on" ', 1))
-    s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{YPK}}', ypologistis()).replace('{{EPK}}', karteles(en, ap, a)).replace('{{TED}}', TEXNO).replace('{{NEAL}}', nea(list(ARTHRA), ap, 'h2')).replace('{{KEIM}}', keimeno(k) if k in KEIM else '')
+    s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{YPK}}', ypologistis()).replace('{{PAK}}', paketa()).replace('{{EPK}}', karteles(en, ap, a)).replace('{{TED}}', TEXNO).replace('{{NEAL}}', nea(list(ARTHRA), ap, 'h2')).replace('{{KEIM}}', keimeno(k) if k in KEIM else '')
     s = s.replace('{{NEA3}}', '' if en else karouzel(ap)).replace('{{FAQO:erotiseis}}', omades() if k == 'erotiseis' else '')
     s = re.sub(r'\{\{SEL:(\w+)\}\}', lambda m: ' selected' if m[1] == k else '', s)
     s = s.replace('{{COOK}}', '[[Αν το επιτρέψετε, το Google Analytics βάζει cookies για να μετρά ποιες σελίδες διαβάζονται. Χωρίς την άδειά σας δεν φορτώνει. <button class="k k2" type="button" data-cc-reset>Αλλαγή επιλογής</button>||If you allow it, Google Analytics sets cookies to count which pages are read. Without your permission it does not load. <button class="k k2" type="button" data-cc-reset>Change your choice</button>]]' if GA_ID else '[[Η ιστοσελίδα δεν χρησιμοποιεί cookies.||This website does not use cookies.]]')
