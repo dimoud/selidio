@@ -27,20 +27,25 @@ var pr=$('.par');if(pr)setTimeout(function(){pr.classList.add('is-in')},120);
 $$('.tx-c').forEach(function(x){fan(x,function(o){x.classList.toggle('v',o)},.12)});
 /* δείγματα: μικρή κίνηση από το πλάι, μία φορά */
 $$('.zp>li').forEach(function(x){io.observe(x)});
-/* αυτόματη εναλλαγή: κάθε ms όσο το στοιχείο φαίνεται· παύση όσο κινείται το ποντίκι ή υπάρχει εστίαση, και για 9 s μετά από πάτημα */
-var gyr=function(el,ep,ms){var o=false,f=false,t0=0;if(red)return;fan(el,function(x){o=x},.3);
+/* αυτόματη εναλλαγή: κάθε ms όσο το στοιχείο φαίνεται· παύση όσο κινείται το ποντίκι ή υπάρχει εστίαση, και για λίγο μετά από πάτημα ή άγγιγμα */
+var gyr=function(el,ep,ms){var o=false,f=false,t0=0,hv=matchMedia('(hover:hover)').matches;if(red)return function(){};fan(el,function(x){if(x&&!o)t0=Math.max(t0,Date.now()+ms);o=x},.3);
  el.addEventListener('pointermove',function(e){if(e.pointerType==='mouse')t0=Math.max(t0,Date.now()+4000)},{passive:true});
  el.addEventListener('focusin',function(e){f=e.target.matches(':focus-visible')});el.addEventListener('focusout',function(){f=false});
- el.addEventListener('pointerdown',function(){t0=Date.now()+9000});
- setInterval(function(){if(o&&!f&&!$('.ep-o:hover',el)&&!d.hidden&&Date.now()>t0)ep()},ms)};
+ el.addEventListener('pointerdown',function(e){t0=Date.now()+(e.pointerType==='mouse'?9000:5500)});
+ setInterval(function(){if(o&&!f&&!(hv&&$('.ep-o:hover',el))&&!d.hidden&&Date.now()>t0){t0=Date.now()+ms;ep()}},250);
+ return function(x){t0=Math.max(t0,Date.now()+x)}};
 /* υπηρεσίες: η ανοιχτή κάρτα */
 var yk=$('.yk4');if(yk){var yl=$$('li',yk),yi=0,yo=function(n){yi=n;yl.forEach(function(x,j){x.classList.toggle('on',j===n)})};
  yl.forEach(function(x,j){x.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')yo(j)});x.addEventListener('focusin',function(){yo(j)})});
  if(innerWidth>1080)gyr(yk,function(){yo((yi+1)%yl.length)},3600)}
-/* επαγγέλματα: καρτέλες */
-var ep=$('.ep');if(ep){var et=$$('[role=tab]',ep),ei=0,eo=function(n,f){ei=(n+et.length)%et.length;et.forEach(function(x,q){var o=q===ei;x.setAttribute('aria-selected',o);x.tabIndex=o?0:-1;d.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',o)});var b=et[ei],r=b.parentNode;r.scrollTo({left:b.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:red?'auto':'smooth'});if(f)b.focus({preventScroll:true})};
+/* επαγγέλματα: καρτέλες· σε οθόνη αφής οι κάρτες σέρνονται με το δάχτυλο (φυσική κύλιση με στάσεις) */
+var ep=$('.ep');if(ep){var et=$$('[role=tab]',ep),eg=$('.ep-g',ep),ec=$$('.ep-p',ep),ed=$$('.ep-d i',ep),em=matchMedia('(max-width:1080px),(hover:none)'),ei=0,eq=false,es=0,eh,eb=function(){return ec[1].offsetLeft-ec[0].offsetLeft},ez=function(ms){clearTimeout(es);es=setTimeout(function(){eq=false;if(em.matches)eu2()},ms)},eu2=function(){var n=Math.max(0,Math.min(et.length-1,Math.round(eg.scrollLeft/eb())));if(n!==ei)eo(n,false,true)},eo=function(n,f,s){ei=(n+et.length)%et.length;et.forEach(function(x,q){var o=q===ei;x.setAttribute('aria-selected',o);x.tabIndex=o?0:-1;d.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',o);ed[q].classList.toggle('on',o)});if(!s&&em.matches){eq=true;ez(700);eg.scrollTo({left:ei*eb(),behavior:red?'auto':'smooth'})}var b=et[ei],r=b.parentNode;r.scrollTo({left:b.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:red?'auto':'smooth'});if(f)b.focus({preventScroll:true})};
  et.forEach(function(x,q){x.addEventListener('click',function(){eo(q)});x.addEventListener('keydown',function(e){var g={ArrowRight:1,ArrowLeft:-1}[e.key];if(g){e.preventDefault();eo(ei+g,true)}})});
- gyr(ep,function(){eo(ei+1)},4200)}
+ eh=gyr(ep,function(){eo(ei+1)},4200);ed[0].classList.add('on');
+ var ew=false;eg.addEventListener('touchstart',function(){eq=false;ew=true;ep.classList.remove('dei')},{passive:true});
+ eg.addEventListener('scroll',function(){if(!em.matches)return;ez(160);if(!eq){eu2();eh(5500)}},{passive:true});
+ /* υπόδειξη: οι κάρτες μετακινούνται λίγο και ένα χέρι δείχνει την κίνηση, ως δύο φορές, ώσπου να συρθούν */
+ var en2=0;if(!red)fan(eg,function(o){if(o&&!ew&&en2<2&&em.matches){en2++;eh(6500);ep.classList.remove('dei');void ep.offsetWidth;ep.classList.add('dei')}else if(!o)ep.classList.remove('dei')},.6)}
 /* νέα: καρουζέλ */
 var nc=$('.nc');if(nc){var ns=nc.closest('section'),nl=$$('li',nc),nd=$$('.nb-k i',ns),bi=function(){return nl[1].offsetLeft-nl[0].offsetLeft},ni=function(){var m=nc.scrollWidth-nc.clientWidth;return nc.scrollLeft>m-4?nl.length-1:Math.round(nc.scrollLeft/bi())},np=function(g){var n=(ni()+g+nl.length)%nl.length;nc.scrollTo({left:n*bi(),behavior:red?'auto':'smooth'})};
  nc.addEventListener('scroll',function(){var n=ni();nd.forEach(function(x,q){x.classList.toggle('on',q===n)})},{passive:true});
