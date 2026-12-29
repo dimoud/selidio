@@ -48,7 +48,7 @@ p,ul,ol,dl,dd{margin:0;padding:0}p{text-wrap:pretty}ul,ol{list-style:none}
 .he-k{position:relative;z-index:2;width:min(1720px,100% - var(--pl)*2)}.he-k>div{width:min(45.5%,760px);container-type:inline-size;position:relative;height:calc(var(--tw)*.66);min-height:330px;display:grid;align-items:center}.he-k .kk{position:absolute;left:0;bottom:0;gap:2.4cqi;margin:0 0 0 .6cqi;width:97.3cqi}.he-k .kk:lang(en){margin-left:.18cqi;width:96.45cqi}.he-k .kk .k{min-height:clamp(48px,9.6cqi,64px);padding:0 8px;font-size:18px;border-radius:14px}
 .he:not(.yp) h1{letter-spacing:-.055em;line-height:1.12}.he:not(.yp) h1 span{letter-spacing:-.065em;display:block;width:max-content;white-space:nowrap;font-size:15.15cqi}.he:not(.yp) h1:lang(en) span{letter-spacing:-.055em;font-size:16.4cqi}
 /* κοινό ορατό άκρο για τις δύο γραμμές και τα κουμπιά (μετρημένα κενά των γραμμάτων) */
-.he:not(.yp) h1 .ch1{color:var(--ble);margin-left:-.58cqi}.he:not(.yp) h1:lang(en) .ch1{margin-left:0}.he:not(.yp) h1:lang(en) .ch1+span{margin-left:-.97cqi;letter-spacing:-.0522em}
+.he:not(.yp) h1 .ch1{color:var(--ble);margin-left:-.58cqi;padding-bottom:.24em;margin-bottom:-.24em}.he:not(.yp) h1:lang(en) .ch1{margin-left:0}.he:not(.yp) h1:lang(en) .ch1+span{margin-left:-.97cqi;letter-spacing:-.0522em}
 /* είσοδος από αριστερά στη φόρτωση, μετά μια αχνή λάμψη περνά από τη λέξη κάθε 7 s */
 @keyframes hin{from{opacity:0;transform:translateX(-16cqi)}}@keyframes lam{0%,62%{background-position:100% 0}92%,100%{background-position:0 0}}
 @media(prefers-reduced-motion:no-preference){.he-k h1 span,.he-k .kk{animation:hin 1s cubic-bezier(.16,.84,.3,1) backwards}.he-k h1 span+span{animation-delay:.14s}.he-k .kk{animation-delay:.28s}
