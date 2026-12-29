@@ -28,7 +28,7 @@ ERGA = {
  'polichnis': ('1dim-polichnis.gr', 'https://1dim-polichnis.gr/', '[[Δημοτικό σχολείο||Primary school]]'),
  'giannis': ('[[Κομμωτήριο Γιάννης||Giannis Hair Salon]]', 'https://expertease.eu/giannis_haircut/', '[[Κομμωτήριο, Θεσσαλονίκη||Hair salon, Thessaloniki]]'),
  'expertease': ('expertease.eu', 'https://expertease.eu/', '[[Μηχανολογικός σχεδιασμός||Mechanical design]]'),
- 'kratisi': ('[[Κομμωτήριο Γιάννης||Giannis Hair Salon]]', 'https://expertease.eu/giannis_haircut/kratisi/', '[[Online ραντεβού||Online booking]]'),
+ 'selidio': ('selidio.gr', 'https://selidio.gr/', '[[Κατασκευή ιστοσελίδων||Web design]]'),
  'opsis': ('[[ΟΨΙΣ||OPSIS]]', 'https://expertease.eu/opsis/', '[[Πρόγραμμα σχεδίασης οχημάτων||Vehicle drawing software]]')}
 def L(s, en): return re.sub(r'\[\[(.*?)\|\|(.*?)\]\]', lambda m: m[2 if en else 1], s, flags=re.S)
 def part(k): return (R/f'src/_{k}.html').read_text().rstrip()

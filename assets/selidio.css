@@ -360,6 +360,14 @@ section.kx-e{padding:0 0 72px}.kx{grid-template-columns:repeat(3,minmax(0,1fr));
 .par.sg{aspect-ratio:10/12.4}.sg-g,.sg-c{font-size:3.7cqw}.sg-g{width:90%;top:5%}.sg-c{width:84%;bottom:5%}.sg-a{width:34%;top:40%;right:auto;left:3%}}
 .eo{grid-template-columns:minmax(0,1fr)!important;gap:18px!important;width:min(1080px,100%);margin-inline:auto}.eo h2{text-align:center;justify-self:center}
 .dx-w{grid-template-columns:minmax(0,1fr)!important;gap:34px!important}.dx-k{display:block!important;width:100%;text-align:center;max-width:none!important}.dx-k>*{margin-inline:auto!important;max-width:none!important;width:auto!important;text-align:center!important}.dx-k h2{text-align:center;justify-self:center}.dx-s{justify-self:center!important}
+.tri.b2 .o0 .va{opacity:1!important;transition:none!important}.tri .o0 .vb{transition:opacity .45s!important}
+/* πρώτη οθόνη: δύο ιστοσελίδες εναλλάξ, αερόστατο (va) και αεροπλάνο (vb) */
+.va,.vb{position:absolute;inset:0}.tri .vb,.tri.b2 .va{opacity:0;transition:opacity .22s}.tri .va,.tri.b2 .vb{opacity:1;transition:opacity .4s .2s}.tri.b2 .va{opacity:0;transition:opacity .22s}.b2 .o0 small{color:#0a1738!important}
+.o1 .vb img:first-child{left:57em;top:8em;width:15em}.o4 .vb img{left:31em;top:26.5em;width:60em}
+.kn .o1 .vb img:first-child{transform:translate(-13em,15em) scale(.62)}.kn .o4 .vb img{transform:translate(-5em,2em) scale(.56)}
+.b2 .o4 .vb{animation:pt1 1.5s cubic-bezier(.12,.7,.25,1) both}.b1 .o4 .vb{animation:pt2 .8s cubic-bezier(.5,0,.9,.6) both}.b2 .o4 .va{animation:bl2 .8s cubic-bezier(.5,0,.9,.6) both}.b1 .o4 .va{animation:bl1 1.5s cubic-bezier(.12,.7,.25,1) both}
+@keyframes pt1{from{transform:translate(46em,14em) scale(.8);opacity:0}30%{opacity:1}}@keyframes pt2{from{opacity:1}to{transform:translate(-52em,-15em);opacity:0}}
+@keyframes bl1{from{transform:translateY(22em);opacity:0}30%{opacity:1}}@keyframes bl2{from{opacity:1}to{transform:translateY(-26em);opacity:0}}
 /* οθόνη αφής: η σειρά δειγμάτων στο μέσο της οθόνης κυλά μόνη της, ήρεμα, και επιστρέφει όταν φύγει */
 @media(prefers-reduced-motion:no-preference){.zi li.kyl .zi-v img{transform:translateY(max(calc(-100% + 100cqh),-230cqh));transition:transform 5s cubic-bezier(.45,0,.35,1) .15s}}
 /* κινητό: όλα μικρότερα και συμπτυγμένα (κανόνας 29/12/2026) */

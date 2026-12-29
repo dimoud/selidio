@@ -21,7 +21,7 @@ var ek=$('#epikoinonia');if(ek)$$('.kef a[href$="#epikoinonia"],.mbk a[href$="#e
 /* βοηθητικό: fn(true/false) όταν το στοιχείο μπαίνει ή βγαίνει από την οθόνη· εκτός οθόνης δεν τρέχει τίποτα */
 var fan=function(el,fn,th){new IntersectionObserver(function(l){fn(l[l.length-1].isIntersecting)},{threshold:th||.25}).observe(el)};
 /* πρώτη οθόνη, λούπα 11 s: πλάγια, ανοιχτά φύλλα, κλειστή, κινητό */
-var tri=$('.tri');if(tri&&!red){var ts=0,BI=[['',1300],['op',3300],['is',1700],['is kn',3400]],tb=0,te=function(){tri.className='tri '+BI[tb][0];ts=setTimeout(function(){tb=(tb+1)%4;te()},BI[tb][1])};fan(tri,function(o){clearTimeout(ts);if(o)te()})}
+var tri=$('.tri');if(tri&&!red){var ts=0,BI=[['',1300],['op',3300],['is',1700],['is kn',3400]],tb=0,tk=0,tf=0,te=function(){tri.className='tri '+BI[tb][0]+(tk?tk%2?' b2':' b1':'');ts=setTimeout(function(){tb=(tb+1)%4;if(!tb&&tf)tk++;te()},BI[tb][1])};addEventListener('load',function(){setTimeout(function(){$$('[data-ss]',tri).forEach(function(s){s.srcset=s.dataset.ss});var q=$$('[data-s]',tri),n=q.length;q.forEach(function(m){m.onload=function(){if(!--n)tf=1};m.src=m.dataset.s})},1200)});fan(tri,function(o){clearTimeout(ts);if(o)te()})}
 var pr=$('.par');if(pr)setTimeout(function(){pr.classList.add('is-in')},120);
 /* γραφικά τεχνογνωσίας: κινούνται μόνο όσο φαίνονται */
 $$('.tx-c').forEach(function(x){fan(x,function(o){x.classList.toggle('v',o)},.12)});
