@@ -20,17 +20,24 @@ var fan=function(el,fn,th){new IntersectionObserver(function(l){fn(l[l.length-1]
 /* πρώτη οθόνη, λούπα 11 s: πλάγια, ανοιχτά φύλλα, κλειστή, κινητό */
 var tri=$('.tri');if(tri&&!red){var ts=0,BI=[['',1300],['op',3300],['is',1700],['is kn',3400]],tb=0,te=function(){tri.className='tri '+BI[tb][0];ts=setTimeout(function(){tb=(tb+1)%4;te()},BI[tb][1])};fan(tri,function(o){clearTimeout(ts);if(o)te()})}
 var pr=$('.par');if(pr)setTimeout(function(){pr.classList.add('is-in')},120);
-/* δείγματα: κάθε γραμμή κλείνει από αριστερά και δεξιά */
-$$('.zi li').forEach(function(x){io.observe(x)});
+/* παράθυρα: η σελίδα κυλά μέσα τους μόνο όσο φαίνονται */
+$$('.zi-v,.tx-c').forEach(function(x){fan(x,function(o){x.classList.toggle('v',o)},.12)});
+/* δείγματα, φερμουάρ: --o είναι το άνοιγμα κάθε γραμμής, ο δρομέας στέκεται στην τελευταία κλειστή */
+$$('.zp').forEach(function(z){var l=$$('li:not(.dr-w)',z),dw=$('.dr-w',z),kl=0,th=function(){l.forEach(function(x,i){x.style.setProperty('--o',Math.max(0,Math.min(3,(i>>1)-kl+1)))});var q=l[Math.min(l.length,kl*2)-1];dw.style.setProperty('--dy',(kl?q.offsetTop+q.offsetHeight+(kl*2<l.length?6:-14):0)+'px')};
+ if(red)kl=l.length;th();addEventListener('resize',th);
+ if(!red){var zo=new IntersectionObserver(function(e){var p=kl;e.forEach(function(x){if(x.isIntersecting){kl=Math.max(kl,(l.indexOf(x.target)>>1)+1);zo.unobserve(x.target)}});if(kl!==p)th()},{rootMargin:'0px 0px -24% 0px'});l.forEach(function(x){zo.observe(x)})}});
 /* υπηρεσίες: η ανοιχτή κάρτα αλλάζει μόνη της, ώσπου να διαλέξει ο επισκέπτης */
 var yk=$('.yk4');if(yk){var yl=$$('li',yk),yi=0,yt=0,ys=false,yo=function(n){yi=n;yl.forEach(function(x,j){x.classList.toggle('on',j===n)})};
  yl.forEach(function(x,j){x.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){ys=true;clearInterval(yt);yo(j)}});x.addEventListener('focusin',function(){ys=true;clearInterval(yt);yo(j)})});
  if(!red&&innerWidth>1080)fan(yk,function(o){clearInterval(yt);if(o&&!ys)yt=setInterval(function(){yo((yi+1)%yl.length)},3600)},.5)}
-/* γραμμές που ανοίγουν: το σχέδιο δίπλα ακολουθεί την ανοιχτή */
-$$('.ax').forEach(function(x){var sv=$$('.ax-s svg',x),dt=$$('details',x);dt.forEach(function(q,j){q.addEventListener('toggle',function(){if(q.open)sv.forEach(function(v,n){v.classList.toggle('on',n===j)})})})});
+/* επαγγέλματα: καρτέλες, αλλάζουν μόνες τους ώσπου να διαλέξει ο επισκέπτης */
+var ep=$('.ep');if(ep){var et=$$('[role=tab]',ep),ei=0,ev=0,es=false,eo=function(n,f){ei=(n+et.length)%et.length;et.forEach(function(x,q){var o=q===ei;x.setAttribute('aria-selected',o);x.tabIndex=o?0:-1;d.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',o)});var b=et[ei],r=b.parentNode;r.scrollTo({left:b.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:red?'auto':'smooth'});if(f)b.focus({preventScroll:true})},ex=function(){es=true;clearInterval(ev)};
+ et.forEach(function(x,q){x.addEventListener('click',function(){ex();eo(q)});x.addEventListener('keydown',function(e){var g={ArrowRight:1,ArrowLeft:-1}[e.key];if(g){e.preventDefault();ex();eo(ei+g,true)}})});
+ $('.ep-g',ep).addEventListener('pointerdown',ex);$('.ep-g',ep).addEventListener('focusin',ex);
+ if(!red)fan(ep,function(o){clearInterval(ev);if(o&&!es)ev=setInterval(function(){eo(ei+1)},5200)},.4)}
 
-/* υπολογιστής κόστους: σύνολο, ΦΠΑ, μεταφορά επιλογών στη φόρμα */
-var yp=$('.yp-k');if(yp){var yin=$$('input',yp),en=rt.lang==='en',eu=function(n){return en?'\u20ac'+n:n+'\u00a0\u20ac'},pr2=function(){return yin.filter(function(x){return x.checked})},ysu=function(){return pr2().reduce(function(a,x){return a+ +x.value},0)},ycu=function(){var n=ysu();$('[data-sy]',yp).textContent=eu(n);$('[data-fp]',yp).textContent=eu(Math.round(n*(100+ +yp.dataset.fpa))/100)};
+/* υπολογιστής κόστους: σύνολο χωρίς ΦΠΑ, μεταφορά επιλογών στη φόρμα */
+var yp=$('.yp-k');if(yp){var yin=$$('input',yp),en=rt.lang==='en',eu=function(n){return en?'\u20ac'+n:n+'\u00a0\u20ac'},pr2=function(){return yin.filter(function(x){return x.checked})},ysu=function(){return pr2().reduce(function(a,x){return a+ +x.value},0)},ycu=function(){$('[data-sy]',yp).textContent=eu(ysu())};
  yin.forEach(function(x){x.addEventListener('change',ycu)});ycu();
  $('[data-yp]',yp).addEventListener('click',function(e){var f=$('#clientContactForm');if(!f)return;var m=f.elements.message,h=this.dataset.yp+': ';m.value=h+pr2().map(function(x){return x.dataset.t}).join(', ')+'. '+(en?'Total from ':'Σύνολο από ')+eu(ysu())+(en?' + VAT.':' + ΦΠΑ.')+(m.value&&m.value.indexOf(h)!==0?'\n\n'+m.value:'');e.preventDefault();$('#epikoinonia').scrollIntoView({behavior:red?'auto':'smooth'});setTimeout(function(){f.elements.name.focus({preventScroll:true})},700)})}
 /* μόνιμη μπάρα: φεύγει όσο φαίνεται η επικοινωνία */
