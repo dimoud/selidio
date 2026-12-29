@@ -13,44 +13,45 @@ var tx0;n.addEventListener('touchstart',function(e){tx0=e.touches[0].clientX},{p
 var io=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{rootMargin:'0px 0px -7% 0px'});
 $$('[data-r]').forEach(function(x){io.observe(x)});
 /* η «Επικοινωνία» της κεφαλής μένει στη σελίδα που διαβάζει ο επισκέπτης, όταν έχει δική της φόρμα */
-var ek=$('#epikoinonia');if(ek)$$('.kef a[href$="#epikoinonia"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();ek.scrollIntoView({behavior:red?'auto':'smooth'})})});
+var ek=$('#epikoinonia');if(ek)$$('.kef a[href$="#epikoinonia"],.mbk a[href$="#epikoinonia"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();ek.scrollIntoView({behavior:red?'auto':'smooth'})})});
 
-/* πρώτη οθόνη: όπου ο περιηγητής δεν έχει animation-timeline, η θέση της κύλισης περνά στη μεταβλητή --h */
-var he=$('.he'),tri=$('.tri');
-/* στο τέλος της σκηνής το παράθυρο στενεύει μόνο του και γίνεται κινητό */
-if(tri&&!red){var mo=function(){var p=scrollY/Math.max(1,he.offsetHeight-innerHeight);tri.classList.toggle('kn',tri.classList.contains('kn')?p>.6:p>.68)};addEventListener('scroll',mo,{passive:true});mo()}
-if(he&&!red&&!CSS.supports('animation-timeline:view()')){var hr=0,hf=function(){hr=0;var l=he.classList.contains('yp')?innerHeight*.46:he.offsetHeight-innerHeight;he.style.setProperty('--h',Math.max(0,Math.min(1,scrollY/Math.max(1,l))).toFixed(4))};addEventListener('scroll',function(){if(!hr)hr=requestAnimationFrame(hf)},{passive:true});hf()}
+/* βοηθητικό: fn(true/false) όταν το στοιχείο μπαίνει ή βγαίνει από την οθόνη· εκτός οθόνης δεν τρέχει τίποτα */
+var fan=function(el,fn,th){new IntersectionObserver(function(l){fn(l[l.length-1].isIntersecting)},{threshold:th||.25}).observe(el)};
+/* πρώτη οθόνη, λούπα 11 s: πλάγια, ανοιχτά φύλλα, κλειστή, κινητό */
+var tri=$('.tri');if(tri&&!red){var ts=0,BI=[['',1300],['op',3300],['is',1700],['is kn',3400]],tb=0,te=function(){tri.className='tri '+BI[tb][0];ts=setTimeout(function(){tb=(tb+1)%4;te()},BI[tb][1])};fan(tri,function(o){clearTimeout(ts);if(o)te()})}
 var pr=$('.par');if(pr)setTimeout(function(){pr.classList.add('is-in')},120);
+/* δείγματα: κάθε γραμμή κλείνει από αριστερά και δεξιά */
+$$('.zi li').forEach(function(x){io.observe(x)});
+/* υπηρεσίες: η ανοιχτή κάρτα αλλάζει μόνη της, ώσπου να διαλέξει ο επισκέπτης */
+var yk=$('.yk4');if(yk){var yl=$$('li',yk),yi=0,yt=0,ys=false,yo=function(n){yi=n;yl.forEach(function(x,j){x.classList.toggle('on',j===n)})};
+ yl.forEach(function(x,j){x.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){ys=true;clearInterval(yt);yo(j)}});x.addEventListener('focusin',function(){ys=true;clearInterval(yt);yo(j)})});
+ if(!red&&innerWidth>1080)fan(yk,function(o){clearInterval(yt);if(o&&!ys)yt=setInterval(function(){yo((yi+1)%yl.length)},3600)},.5)}
+/* γραμμές που ανοίγουν: το σχέδιο δίπλα ακολουθεί την ανοιχτή */
+$$('.ax').forEach(function(x){var sv=$$('.ax-s svg',x),dt=$$('details',x);dt.forEach(function(q,j){q.addEventListener('toggle',function(){if(q.open)sv.forEach(function(v,n){v.classList.toggle('on',n===j)})})})});
 
-/* αυτοέλεγχος ανακατασκευής */
-var ch=$('.ch');if(ch){var cp=$$('input',ch),cr=$('.ch-r p',ch),cu=function(){var n=cp.filter(function(x){return x.checked}).length;$('.ch-m i',ch).style.setProperty('--p',n/cp.length);var t=cr.dataset['t'+(n===0?0:n<2?1:n<4?2:3)];if(cr.textContent!==t)cr.textContent=t};cp.forEach(function(x){x.addEventListener('change',cu)});cu()}
+/* υπολογιστής κόστους: σύνολο, ΦΠΑ, μεταφορά επιλογών στη φόρμα */
+var yp=$('.yp-k');if(yp){var yin=$$('input',yp),en=rt.lang==='en',eu=function(n){return en?'\u20ac'+n:n+'\u00a0\u20ac'},pr2=function(){return yin.filter(function(x){return x.checked})},ysu=function(){return pr2().reduce(function(a,x){return a+ +x.value},0)},ycu=function(){var n=ysu();$('[data-sy]',yp).textContent=eu(n);$('[data-fp]',yp).textContent=eu(Math.round(n*(100+ +yp.dataset.fpa))/100)};
+ yin.forEach(function(x){x.addEventListener('change',ycu)});ycu();
+ $('[data-yp]',yp).addEventListener('click',function(e){var f=$('#clientContactForm');if(!f)return;var m=f.elements.message,h=this.dataset.yp+': ';m.value=h+pr2().map(function(x){return x.dataset.t}).join(', ')+'. '+(en?'Total from ':'Σύνολο από ')+eu(ysu())+(en?' + VAT.':' + ΦΠΑ.')+(m.value&&m.value.indexOf(h)!==0?'\n\n'+m.value:'');e.preventDefault();$('#epikoinonia').scrollIntoView({behavior:red?'auto':'smooth'});setTimeout(function(){f.elements.name.focus({preventScroll:true})},700)})}
+/* μόνιμη μπάρα: φεύγει όσο φαίνεται η επικοινωνία */
+var mbk=$('.mbk');if(mbk&&$('#epikoinonia'))new IntersectionObserver(function(l){mbk.classList.toggle('kr',l[0].isIntersecting)},{rootMargin:'0px 0px -90px 0px'}).observe($('#epikoinonia'));
 
 /* πριν / μετά */
 var pm=$('.pm');if(pm){var ip=$('input',pm),st=function(v){pm.style.setProperty('--x',v+'%')},ag=red;ip.addEventListener('input',function(){ag=true;st(ip.value)});
  new IntersectionObserver(function(l,o){if(!l[0].isIntersecting||ag)return;o.disconnect();var t0=performance.now();(function k(t){if(ag)return;var x=Math.max(0,Math.min(1,(t-t0-500)/3200)),v=52+34*Math.sin(x*Math.PI*2)*(1-x*.35);st(v);ip.value=v;if(x<1)requestAnimationFrame(k)})(t0)},{threshold:.7}).observe(pm)}
 
-/* διαχείριση: κάθε βήμα έχει 4 καταστάσεις b1..b4 και το δάχτυλο πηγαίνει στο στοιχείο που πατιέται.
-   Το βήμα το διαλέγει η κύλιση ή το πάτημα. Παίζει μία φορά και στέκεται στο τελικό καρέ. */
+/* διαχείριση: τρεις εργασίες σε λούπα, καταστάσεις b1..b4, το δάχτυλο πηγαίνει στο στοιχείο που πατιέται */
 var sc=$('.sc');if(sc){
- var dx=sc.closest('.dx'),pin=rt.classList.contains('kin')&&innerHeight>560,bs=$$('.dx-l button'),da=$('.da',sc),k=-1,tms=[];
- if(pin)dx.classList.add('pin');
+ var da=$('.da',sc),k=0,tms=[];
  var SX=[[[500,'.or s:nth-child(2)',1],[1300,null,2],[1900,'.kb0 .nai',0],[2600,'.kb0 .nai',3],[3000,null,4]],
   [[400,'.kb1 .al',1],[1100,null,2],[1700,'.kb1 .nai',0],[2300,'.kb1 .nai',3],[2700,null,4]],
   [[400,null,1],[1100,null,2],[2100,'.kb2 .nai',0],[2700,'.kb2 .nai',3],[3100,null,4]]];
  var sb=function(b){for(var j=1;j<5;j++)sc.classList.toggle('b'+j,j<=b)};
  var pig=function(s){var q=$(s,sc),x=q.offsetWidth*.62,y=q.offsetHeight*.62,e=q;while(e&&e!==sc){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}da.style.transform='translate('+x+'px,'+y+'px) translateZ(60px)'};
- var dei=function(j,telos){k=j;tms.forEach(clearTimeout);tms=[];sc.classList.add('nk');sb(telos?4:0);sc.offsetWidth;sc.classList.remove('nk');sc.dataset.k=j;da.classList.remove('o','pa2');
-  bs.forEach(function(b,x){b.setAttribute('aria-pressed',x===j);if(!pin)b.style.setProperty('--p',x===j?1:0)});
-  if(!telos)SX[j].forEach(function(b){tms.push(setTimeout(function(){if(b[1]){pig(b[1]);da.classList.add('o');da.classList.toggle('pa2',b[2]>0)}else da.classList.remove('o','pa2');if(b[2])sb(b[2])},b[0]))})};
- if(pin){var q=0,vq=0,tq=0,raf=0,la=0,tp,ln,see=false,
-  met=function(){var v=$('.dx-v',dx);tp=dx.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(v).top)||0);ln=dx.offsetHeight-v.offsetHeight;kin()},
-  kin=function(){tq=Math.max(0,Math.min(1,(scrollY-tp)/ln));if(!raf){la=performance.now();raf=requestAnimationFrame(f)}},
-  f=function(t){raf=0;var dt=Math.min(.034,(t-la)/1000||.016),w=9;la=t;vq+=(-2*w*vq-w*w*(q-tq))*dt;q+=vq*dt;if(Math.abs(vq)+Math.abs(q-tq)<.0005){q=tq;vq=0}
-   sc.style.setProperty('--q',q.toFixed(4));var j=Math.min(2,Math.floor(q*3));bs.forEach(function(b,x){b.style.setProperty('--p',Math.max(0,Math.min(1,q*3-x)).toFixed(3))});if(see&&j!==k)dei(j);if(q!==tq)raf=requestAnimationFrame(f)};
-  addEventListener('scroll',function(){if(see)kin()},{passive:true});new ResizeObserver(met).observe(d.body);met();
-  new IntersectionObserver(function(l){see=l[0].isIntersecting;if(see){met();if(k<0)dei(Math.min(2,Math.floor(tq*3)))}},{threshold:.35}).observe(sc);
-  bs.forEach(function(b,j){b.onclick=function(){scrollTo({top:tp+ln*(j/3+.12),behavior:'smooth'})}});
- }else{sc.style.setProperty('--q',.7);dei(0,true);bs.forEach(function(b,j){b.onclick=function(){dei(j,red)}});if(!red)new IntersectionObserver(function(l,o){if(l[0].isIntersecting){o.disconnect();dei(0)}},{threshold:.45}).observe(sc)}
+ var dei=function(j){k=j;tms.forEach(clearTimeout);tms=[];sc.classList.add('nk');sb(0);sc.offsetWidth;sc.classList.remove('nk');sc.dataset.k=j;da.classList.remove('o','pa2');
+  SX[j].forEach(function(b){tms.push(setTimeout(function(){if(b[1]){pig(b[1]);da.classList.add('o');da.classList.toggle('pa2',b[2]>0)}else da.classList.remove('o','pa2');if(b[2])sb(b[2])},b[0]))});
+  tms.push(setTimeout(function(){dei((j+1)%3)},5600))};
+ if(red)sb(4);else fan(sc,function(o){tms.forEach(clearTimeout);tms=[];if(o)dei(k)},.3)
 }
 
 /* στατιστικά: τίποτα δεν φορτώνει πριν από την αποδοχή */
