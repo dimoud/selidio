@@ -157,6 +157,13 @@ section.e{padding:72px 0}.xa{background:var(--xarti)}
 .ax details[open] summary::after{transform:none;background:var(--ble) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 12h16'/%3E%3C/svg%3E") center/22px no-repeat}.ax [open] summary{color:var(--ble)}.ax [open] summary svg{stroke:var(--ble)}
 .ax details p{padding:0 66px 16px 48px}.ax details p a{display:inline-block;margin-top:8px;color:var(--ink);font-weight:700;text-underline-offset:5px}
 
+/* κατασκευή ανά περίπτωση, γιατί Selidio, δείγμα υποσελίδας */
+.kt4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}.kt4 a{display:flex;align-items:center;justify-content:space-between;gap:10px;height:100%;min-height:76px;padding:14px 18px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--gram);font-weight:700;line-height:1.3;text-decoration:none;transition:background-color .25s,color .25s}.kt4 a:hover{background:var(--ble);color:#fff}.kt4 .vl{flex:none;width:14px;height:14px}
+.gi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.gi li{border-radius:20px;background:var(--xarti);padding:24px 22px}.xa .gi li{background:#fff}.gi h3{font-size:20px}.gi p{margin-top:8px;color:var(--gry)}.gi a{color:var(--ink);font-weight:600;text-underline-offset:4px}
+.de{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:56px;align-items:center;overflow:clip}.de-k p{margin-top:14px;color:var(--gry);font-size:18px}.zi.zi1{grid-template-columns:minmax(0,1fr);padding:0}
+
+.ep-s svg{width:min(100%,420px);margin-inline:auto}
+
 /* υπολογιστής κόστους */
 .yp-k{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;max-width:1080px;margin-inline:auto}
 .yp-e{display:grid;gap:22px;background:#fff;border-radius:24px;padding:30px;box-shadow:0 0 0 1px var(--gram)}.yp-e fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}.yp-e legend{font-weight:800;font-size:17px;padding:0;margin-bottom:10px}
@@ -230,6 +237,7 @@ footer .xsig{border-top:1px solid var(--gram);--xsig-color:var(--ink);--xsig-pad
  section.e{padding:56px 0}.tel .w{padding:56px 0}
  .yk4{display:grid;grid-template-columns:1fr 1fr}.yk4 li,.yk4 li.on{height:400px;background:var(--xarti);color:inherit}.yk4 .lk p{opacity:1;width:auto;color:var(--gry)}
  .ax{grid-template-columns:minmax(0,1fr);gap:18px;padding:36px}.ax-k{position:static;justify-items:center}.ax-k h2{justify-self:center}.ax-s svg{width:220px}
+ .kt4,.gi{grid-template-columns:1fr 1fr}.de{grid-template-columns:minmax(0,1fr);gap:26px}
  .yp-k{gap:14px}.yp-e,.yp-s{padding:22px}.ar3{grid-template-columns:1fr 1fr}.ar3:not(.a4) li:nth-child(3){display:none}
 }
 /* όρθια οθόνη: κείμενο επάνω, αντικείμενο κάτω */
@@ -242,7 +250,7 @@ footer .xsig{border-top:1px solid var(--gram);--xsig-color:var(--ink);--xsig-pad
  footer .xsig{padding-bottom:64px}
  :root{--pl:18px;--t4:16px}
  .sima{width:128px}.l{font-size:18px;line-height:1.45}.glo>*{min-height:36px;padding:0 9px}.glo b{display:none}.glo i{display:block}
- .yp .he-g{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 0 36px;text-align:center}.yp .psi,.yk .psi{justify-content:center;margin-bottom:12px}.yk{text-align:center;padding:30px 0 10px}.par-o{aspect-ratio:10/11}.par{border-radius:14px}
+ .ep-s svg{width:210px}.yp .he-g{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 0 36px;text-align:center}.yp .psi,.yk .psi{justify-content:center;margin-bottom:12px}.yk{text-align:center;padding:30px 0 10px}.par-o{aspect-ratio:10/11}.par{border-radius:14px}
  section.e{padding:42px 0}.ti{margin-bottom:22px}
  .dg{padding:40px 0 44px}.zi{gap:20px 10px;padding:0 10px}.zi .mpb{height:22px;padding:0 9px;gap:5px}.zi .mpb i{width:6px;height:6px}.zi-p{border-radius:12px}.zi picture{aspect-ratio:4/6.2}.zi p{display:block;padding:9px 2px 0;font-size:14px;line-height:1.35}.zi b{display:block;font-size:15px;overflow-wrap:anywhere}
  .yk4{gap:10px}.yk4 li,.yk4 li.on{height:322px;border-radius:18px}.yk4 .lk{padding:16px 14px}.yk4 h3{font-size:18px}.yk4 .lk p{font-size:14px;line-height:1.4;margin-top:6px}.gx{left:14px;right:14px;height:170px}.g1 img:first-child{height:84px;bottom:40px}.g1 img:last-child{height:142px;border-radius:12px;outline-width:3px}.gl1 b{font-size:20px;left:12px;top:14px}.gl1 u{left:12px;top:64px;font-size:14px;padding:4px 8px;border-radius:7px}.gl1 img{height:92px!important;right:2px;bottom:26px}.gx .nb strong{display:none}.g3{padding-bottom:14px}.g3 .tn{display:none}.an{padding:8px 12px}.an span{overflow:hidden;text-overflow:ellipsis}.ap b{font-size:14px}.ap{padding:9px 11px}.gx .pm{height:150px}.nh span{display:none}.gx .nh{padding:7px 9px}.gx .nh b{font-size:14px;white-space:nowrap}.pm-l::after{scale:.7}
@@ -251,6 +259,7 @@ footer .xsig{border-top:1px solid var(--gram);--xsig-color:var(--ink);--xsig-pad
  .ki{width:22.4em;height:47em;border-radius:3em}.ki-o{border-radius:2.4em}.ki-h{padding:1.6em 1.4em 0}.ki-h span{gap:.9em}.kb{padding:1.1em 1.2em}.sc u{padding:.5em .6em}
  .sc{font-size:2.42cqi;height:53em}
  .ax{padding:26px 18px;border-radius:22px}.ax-s svg{width:150px}.ax-k{gap:14px}.ax summary{gap:13px;padding:9px 0;font-size:18px}.ax summary svg{width:25px;height:25px}.ax summary::after{width:40px;height:40px;background-size:18px!important}.ax details p{padding:0 0 14px 38px}
+ .kt4{gap:8px;margin-top:12px}.kt4 a{padding:12px 13px;font-size:15px;min-height:84px;border-radius:14px}.gi{gap:8px}.gi li{padding:16px 14px;border-radius:16px}.gi h3{font-size:17px}.gi p{font-size:15px;line-height:1.4;margin-top:5px}.de-k{text-align:center}.zi1 picture{aspect-ratio:1/1.1}
  .yp-k{grid-template-columns:minmax(0,1fr);gap:10px}.yp-e,.yp-s{padding:18px 14px;border-radius:20px}.yp-s{padding:20px 18px}.yp-e label{padding:11px 12px;gap:12px}.yp-e b{font-size:17px}.yp-e small{font-size:14px}.yp-e em{font-size:18px}.yp-n b{font-size:60px}
  .ar3,.ar3.a4{grid-template-columns:minmax(0,1fr);gap:10px}.ar3:not(.a4) li:nth-child(3){display:block}.ar3 a{display:grid;grid-template-columns:124px 1fr;align-items:center;border-radius:18px}.ex svg{height:108px;object-fit:cover}.ar3 .ex svg{width:124px}.ar3 :is(h2,h3){padding:10px 14px;font-size:17px}.ar3 p{display:none}.arth .ex svg{height:auto}.arth p,.arth li{font-size:17px}.arth h2{font-size:22px}
  summary{font-size:17px;padding:17px 34px 17px 0}summary::after{top:22px}details p{padding-right:0}

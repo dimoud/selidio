@@ -2,7 +2,7 @@
 """Selidio: γεννήτρια στατικού ιστότοπου. python3 build/build.py [--proepiskopisi] -> _site/
 Κάθε src/<κλειδί>.html είναι δίγλωσσο: [[ελληνικά||English]]. {{>x}} = κομμάτι src/_x.html, {{u:κλειδί}} = σύνδεσμος."""
 import re, sys, json, html, shutil, hashlib, pathlib, posixpath
-from selides import SEL, FAQ, EPAG
+from selides import SEL, FAQ, EPAG, DE
 from arthra import ARTHRA, COV
 R = pathlib.Path(__file__).resolve().parent.parent; S = R/'_site'; PRO = '--proepiskopisi' in sys.argv
 DOM = 'https://selidio.gr'; TIL = '+302107561836'; TEL = '210 756 1836'; EMAIL = 'info@selidio.gr'; ETOS = '2026'
@@ -71,7 +71,7 @@ def keim(k):
     s = (R/f"src/{SEL[k].get('src', k)}.html").read_text(); v = SEL[k].get('v')
     s = s.replace('{{K}}', k)
     if 'ar' in SEL[k]: z = ARTHRA[k]; s = s.replace('{{H}}', z['t']).replace('{{DTG}}', imer(z['dt'])).replace('{{DT}}', z['dt']).replace('{{COV}}', COV[k]).replace('{{SOMA}}', z['s'])
-    if v: s = s.replace('{{H}}', v['H']).replace('{{LD}}', v['LD']).replace('{{ER}}', v['ER']).replace('{{LI}}', ''.join(f'<li><div>{x}<span>{y}</span></div></li>' for x, y in v['LI']))
+    if v: s = s.replace('{{H}}', v['H']).replace('{{LD}}', v['LD']).replace('{{DEZ}}', '{{ZI1:'+v['ER']+'}}').replace('{{DE}}', DE[k]).replace('{{ER}}', v['ER']).replace('{{LI}}', ''.join(f'<li><div>{x}<span>{y}</span></div></li>' for x, y in v['LI']))
     return s
 EIK = json.loads((R/'src/_eik.json').read_text())
 # επαγγέλματα: κλειδί σχεδίου, εικονίδιο γραμμής, κείμενο
@@ -98,8 +98,9 @@ def ypologistis():
       + x('rantevou', '[[Online ραντεβού||Online booking]]', '[[Κρατήσεις και Google Calendar||Bookings and Google Calendar]]') + x('diax', '[[Πίνακας διαχείρισης||Management panel]]', '[[Αλλαγές από εσάς||Changes made by you]]') + x('seo', '[[SEO και GEO||SEO and GEO]]', '[[Για Google και ChatGPT||For Google and ChatGPT]]')
       + f'</fieldset></div><div class="yp-s"><p class="yp-t">[[Σύνολο||Total]]</p><p class="yp-n" role="status" aria-live="polite"><small>[[από||from]]</small><b data-sy>{eu(s0)}</b><span>[[+ ΦΠΑ||+ VAT]]</span></p><p class="yp-f">[[Με ΦΠΑ||With VAT]] {FPA}%: <span data-fp>{eu(round(s0*(1+FPA/100)))}</span></p>'
       + '<ul><li>[[Φιλοξενία||Hosting]]<b>[[0&nbsp;€||€0]]</b></li><li>[[Μηνιαίο κόστος||Monthly cost]]<b>[[0&nbsp;€||€0]]</b></li><li>[[Ετήσιο κόστος||Yearly cost]]<b>[[0&nbsp;€||€0]]</b></li></ul><p class="yp-d">[[Λύσεις για δωρεάν φιλοξενία. Πληρώνετε μόνο το όνομα της ιστοσελίδας (domain).||Free hosting options. You only pay for your domain name.]]</p><a class="k k1" href="#epikoinonia" data-yp="[[Από τον υπολογιστή κόστους||From the cost calculator]]">[[Αποστολή επιλογών||Send my choices]]</a></div></div>')
+KTS = [('landing', 'Κατασκευή landing page'), ('dikigoroi', 'Κατασκευή ιστοσελίδας για δικηγόρους'), ('michanikoi', 'Κατασκευή ιστοσελίδας για μηχανικούς'), ('kommotiria', 'Κατασκευή ιστοσελίδας για κομμωτήρια'), ('iatreia', 'Κατασκευή ιστοσελίδας για ιατρεία'), ('psychologoi', 'Κατασκευή ιστοσελίδας για ψυχολόγους'), ('symvouloi', 'Κατασκευή ιστοσελίδας για συμβούλους'), ('sxoleia', 'Κατασκευή ιστοσελίδας για σχολεία')]
 def grammes(xs, nm): return ''.join(f'<details name="{nm}"{" open" if n == 0 else ""}><summary>{i}{t}</summary><p>{w}</p></details>' for n, (t, i, w) in enumerate(xs))
-def epd(en, ap): return grammes([(t, i, w + ('' if en else f'<br><a href="{url(k, en, ap)}">Περισσότερα</a>')) for k, t, _, i, w in EPL], 'epag')
+def epd(en, ap): return grammes([(t, i, w + ('' if en else f'<br><a href="{url(k, en, ap)}">{dict(KTS)[k]}</a>')) for k, t, _, i, w in EPL], 'epag')
 def eps(): return ''.join(EIK[x].replace('<svg ', '<svg class="on" ' if n == 0 else '<svg ', 1) for n, (_, _, x, _, _) in enumerate(EPL))
 TED = [
  ('[[Κώδικας||Code]]', ik('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'), '[[HTML, CSS και JavaScript γραμμένα από την αρχή. Χωρίς WordPress και χωρίς πρόσθετα που θέλουν ενημερώσεις.||HTML, CSS and JavaScript written from scratch. No WordPress and no plugins to update.]]'),
@@ -116,6 +117,9 @@ def selida(k, en, vh):
     p, tit, per, nm = SEL[k]['en' if en else 'el']; ap = p if k != 'x404' else None; b = '../'*p.count('/') if k != 'x404' else '/'; a = b+'assets/'; v = '?v='+vh; src = keim(k)
     for _ in range(3): src = re.sub(r'\{\{>(\w+)\}\}', lambda m: part(m[1]), src)
     s = re.sub(r'\{\{ZI:([\w,]+)\}\}', lambda m: '<ul class="zi">' + ''.join(deigma(x, a) for x in m[1].split(',')) + '</ul>', src)
+    s = re.sub(r'\{\{ZI1:(\w+)\}\}', lambda m: deigma(m[1], a), s)
+    if '{{SXED}}' in s: s = s.replace('{{SXED}}', EIK[next(x[2] for x in EPL if x[0] == k)].replace('<svg ', '<svg class="on" ', 1))
+    s = s.replace('{{KTS}}', '' if en else '<ul class="kt4">' + ''.join(f'<li><a href="{url(x, en, ap)}">{t}{VL}</a></li>' for x, t in KTS) + '</ul>')
     s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{YPK}}', ypologistis()).replace('{{EPS}}', eps()).replace('{{EPD}}', epd(en, ap)).replace('{{TED}}', grammes(TED, 'ted')).replace('{{NEAL}}', nea(list(ARTHRA), ap, '', 'h2'))
     s = s.replace('{{NEA3}}', '' if en else f'<section class="e" id="nea"><div class="w"><div class="ti" data-r><h2>Νέα</h2></div>{nea(list(ARTHRA)[:3], ap)}</div></section>')
     s = re.sub(r'\{\{SEL:(\w+)\}\}', lambda m: ' selected' if m[1] == k else '', s)
