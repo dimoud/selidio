@@ -51,6 +51,7 @@ var yp=$('.yp-k');if(yp){var yin=$$('input',yp),en=rt.lang==='en',eu=function(n)
  yin.forEach(function(x){x.addEventListener('change',ycu)});ycu();
  $('[data-yp]',yp).addEventListener('click',function(e){var f=$('#clientContactForm');if(!f)return;var m=f.elements.message,h=this.dataset.yp+': ';m.value=h+pr2().map(function(x){return x.dataset.t}).join(', ')+'. '+(en?'Total from ':'Σύνολο από ')+eu(ysu())+(en?' + VAT.':' + ΦΠΑ.')+(m.value&&m.value.indexOf(h)!==0?'\n\n'+m.value:'');e.preventDefault();$('#epikoinonia').scrollIntoView({behavior:red?'auto':'smooth'});setTimeout(function(){f.elements.name.focus({preventScroll:true})},700)})}
 /* μόνιμη μπάρα: φεύγει όσο φαίνεται η επικοινωνία */
+if(matchMedia('(hover:none)').matches){var kio=new IntersectionObserver(function(l){l.forEach(function(x){x.target.classList.toggle('kyl',x.isIntersecting)})},{rootMargin:'-49% 0px -50% 0px'});$$('.zi li').forEach(function(x){kio.observe(x)})}
 var mbk=$('.mbk');if(mbk&&$('#epikoinonia'))new IntersectionObserver(function(l){mbk.classList.toggle('kr',l[0].isIntersecting)},{rootMargin:'0px 0px -90px 0px'}).observe($('#epikoinonia'));
 
 /* πριν / μετά */
