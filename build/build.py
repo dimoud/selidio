@@ -2,7 +2,7 @@
 """Selidio: γεννήτρια στατικού ιστότοπου. python3 build/build.py [--proepiskopisi] -> _site/
 Κάθε src/<κλειδί>.html είναι δίγλωσσο: [[ελληνικά||English]]. {{>x}} = κομμάτι src/_x.html, {{u:κλειδί}} = σύνδεσμος."""
 import re, sys, json, html, shutil, hashlib, pathlib, posixpath
-from selides import SEL, FAQ, EPAG, DE
+from selides import SEL, FAQ, EPAG, DE, OMAD
 from arthra import ARTHRA, COV
 from keimena import KEIM
 from texno import TEXNO, IAT, IATK
@@ -46,7 +46,6 @@ def par(k, a, m=1):   # παράθυρο υπολογιστή· η σελίδα 
     return f'<div class="zi-p">{MPB}<div class="zi-v"><picture>' + (f'<source media="(max-width:700px)" srcset="{a}erga/{k}-kt.webp" {dia(k+"-kt")}>' if m else '') + f'<img src="{a}erga/{k}-t.webp" {dia(k+"-t")} loading="lazy" alt="[[Η ιστοσελίδα||The website]] {ERGA[k][0]}"></picture></div></div>'
 def kin(k, a): return '<div class="kn-p" aria-hidden="true"><div class="zi-v">' + (IATK if k == 'iat' else f'<img src="{a}erga/{k}-kt.webp" {dia(k+"-kt")} loading="lazy" alt="">') + '</div></div>'
 def deigma(k, a): return f'<li><a href="{ERGA[k][1]}" target="_blank" rel="noopener">{par(k, a)}</a></li>'
-DROM = '<svg class="dr" viewBox="0 0 44 76" aria-hidden="true"><path d="M7 4h30l5 9-9 27H11L2 13z" fill="#2350f5"/><path d="M15 12h14l-3 17h-8z" fill="#fff"/><rect x="15" y="33" width="14" height="40" rx="7" fill="#1b41d6"/><rect x="19.500" y="55" width="5" height="11" rx="2.500" fill="#fff"/></svg>'
 AGK = {'erga': 'erga', 'times': 'times', 'epikoinonia': 'epikoinonia'}   # ενότητες της αρχικής, όχι χωριστές σελίδες
 def sx(pros, apo):   # σχετική διεύθυνση από φάκελο σε φάκελο
     if apo is None: return '/' + pros
@@ -73,7 +72,7 @@ def ld(k, en, tit, per, p, src):
     sv = SEL[k].get('sv')
     if sv: g.append({'@type': 'Service', '@id': u+'#service', 'name': L(sv, en), 'provider': {'@id': DOM+'/#org'}, 'areaServed': ORG['areaServed'], 'url': u,
         **({'offers': [{'@type': 'Offer', 'name': L(n, en), 'priceCurrency': 'EUR', 'priceSpecification': {'@type': 'PriceSpecification', 'minPrice': t, 'priceCurrency': 'EUR', 'valueAddedTaxIncluded': False}} for n, t in (('Landing page', TIM['landing']), ('[[Πλήρης ιστοσελίδα||Full website]]', TIM['site']))]} if k == 'arxiki' else {})})
-    if '{{FAQ' in src: g.append({'@type': 'FAQPage', '@id': u+'#faq', 'inLanguage': 'en' if en else 'el', 'mainEntity': [{'@type': 'Question', 'name': adeio(L(q, en)), 'acceptedAnswer': {'@type': 'Answer', 'text': adeio(L(w, en))}} for q, w in FAQ[re.search(r'\{\{FAQ:(\w+)', src)[1]]]})
+    if '{{FAQ' in src: g.append({'@type': 'FAQPage', '@id': u+'#faq', 'inLanguage': 'en' if en else 'el', 'mainEntity': [{'@type': 'Question', 'name': adeio(L(q, en)), 'acceptedAnswer': {'@type': 'Answer', 'text': adeio(L(w, en))}} for q, w in FAQ[re.search(r'\{\{FAQO?:(\w+)', src)[1]]]})
     if 'ar' in SEL[k]:
         z = ARTHRA[k]; g.append({'@type': 'Article', '@id': u+'#article', 'headline': z['t'], 'description': per, 'datePublished': z['dt'], 'dateModified': z['dt'], 'inLanguage': 'el', 'image': DOM+'/assets/og.jpg', 'author': {'@id': DOM+'/#org'}, 'publisher': {'@id': DOM+'/#org'}, 'mainEntityOfPage': {'@id': u+'#page'}})
     if k != 'arxiki':
@@ -128,15 +127,23 @@ def ypologistis():
       + f'</fieldset></div><div class="yp-s"><p class="yp-t">[[Σύνολο||Total]]</p><p class="yp-n" role="status" aria-live="polite"><small>[[από||from]]</small><b data-sy>{eu(s0)}</b><span>[[+ ΦΠΑ||+ VAT]]</span></p>'
       + '<ul><li>[[Φιλοξενία||Hosting]]<b>[[0&nbsp;€||€0]]</b></li><li>[[Μηνιαίο κόστος||Monthly cost]]<b>[[0&nbsp;€||€0]]</b></li><li>[[Ετήσιο κόστος||Yearly cost]]<b>[[0&nbsp;€||€0]]</b></li></ul><p class="yp-d">[[Λύσεις για δωρεάν φιλοξενία. Πληρώνετε μόνο το όνομα της ιστοσελίδας (domain).||Free hosting options. You only pay for your domain name.]]</p><a class="k k1" href="#epikoinonia" data-yp="[[Από τον υπολογιστή κόστους||From the cost calculator]]">[[Αποστολή επιλογών||Send my choices]]</a></div></div>')
 KTS = [('landing', 'Κατασκευή landing page'), ('dikigoroi', 'Κατασκευή ιστοσελίδας για δικηγόρους'), ('michanikoi', 'Κατασκευή ιστοσελίδας για μηχανικούς'), ('kommotiria', 'Κατασκευή ιστοσελίδας για κομμωτήρια'), ('iatreia', 'Κατασκευή ιστοσελίδας για ιατρεία'), ('psychologoi', 'Κατασκευή ιστοσελίδας για ψυχολόγους'), ('symvouloi', 'Κατασκευή ιστοσελίδας για συμβούλους'), ('sxoleia', 'Κατασκευή ιστοσελίδας για σχολεία')]
-def nea(ks, ap, h='h3'): return '<ul class="ar3">' + ''.join(f'<li data-r style="--i:{n}"><a href="{url(k, False, ap)}"><span class="ex">{COV[k]}</span><div><{h}>{ARTHRA[k]["t"]}</{h}><p>{ARTHRA[k]["x"]}</p></div></a></li>' for n, k in enumerate(ks)) + '</ul>'
+NXR = {'emfanisi': ('#dbe7ff', '#a9ccff', ''), 'chatgpt': ('#0b6573', '#1c9fd0', '#fff'), 'yliko': ('#fbe3a4', '#ffab7d', '')}   # φόντο και χρώμα κειμένου ανά άρθρο
+def nea(ks, ap, h='h3', kl='nl'):
+    f = lambda k: ''.join(f'--{n}:{v};' for n, v in zip(('c1', 'c2', 'tc'), NXR[k]) if v)
+    return f'<ul class="{kl}">' + ''.join(f'<li><a class="nk-a" style="{f(k)}" href="{url(k, False, ap)}"><div><{h}>{ARTHRA[k]["t"]}</{h}><p>{ARTHRA[k]["x"]}</p><span class="dv">Ανάγνωση{VL}</span></div><span class="ex">{COV[k].replace("xMidYMid slice", "xMidYMid meet")}</span></a></li>' for k in ks) + '</ul>'
+def karouzel(ap):
+    b = lambda n, p: f'<button type="button" aria-label="{n}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="{p}"/></svg></button>'
+    ks = list(ARTHRA)
+    return f'<section class="e" id="nea"><div class="w ti" data-r><h2>Νέα</h2></div>{nea(ks, ap, kl="nc")}<div class="nb-k">{b("Προηγούμενο άρθρο", "M10 3L5 8l5 5")}' + ''.join(f'<i{" class=on" if n == 0 else ""}></i>' for n in range(len(ks))) + f'{b("Επόμενο άρθρο", "M6 3l5 5-5 5")}</div></section>'
+def omades(): return ''.join(f'<div class="eo"><h2>{t}</h2><div>' + ''.join(f'<details name="faq"><summary>{q}</summary><p>{w}</p></details>' for q, w in xs) + '</div></div>' for t, xs in OMAD)
 def selida(k, en, vh):
     p, tit, per, nm = SEL[k]['en' if en else 'el']; ap = p if k != 'x404' else None; b = '../'*p.count('/') if k != 'x404' else '/'; a = b+'assets/'; v = '?v='+vh; src = keim(k)
     for _ in range(3): src = re.sub(r'\{\{>(\w+)\}\}', lambda m: part(m[1]), src)
-    s = re.sub(r'\{\{ZI:([\w,]+)\}\}', lambda m: '<ul class="zi zp">' + ''.join(deigma(x, a) for x in m[1].split(',')) + f'<li class="dr-w" aria-hidden="true">{DROM}</li></ul>', src)
+    s = re.sub(r'\{\{ZI:([\w,]+)\}\}', lambda m: '<ul class="zi zp">' + ''.join(deigma(x, a) for x in m[1].split(',')) + '</ul>', src)
     s = re.sub(r'\{\{ZI1:(\w+)\}\}', lambda m: deigma(m[1], a), s)
     if '{{SXED}}' in s: s = s.replace('{{SXED}}', EIK[next(x[2] for x in EPL if x[0] == k)].replace('<svg ', '<svg class="on" ', 1))
     s = re.sub(r'\{\{FAQ:(\w+)\}\}', lambda m: faq(m[1]), s).replace('{{YPK}}', ypologistis()).replace('{{EPK}}', karteles(en, ap, a)).replace('{{TED}}', TEXNO).replace('{{NEAL}}', nea(list(ARTHRA), ap, 'h2')).replace('{{KEIM}}', keimeno(k) if k in KEIM else '')
-    s = s.replace('{{NEA3}}', '' if en else f'<section class="e" id="nea"><div class="w"><div class="ti" data-r><h2>Νέα</h2></div>{nea(list(ARTHRA)[:3], ap)}</div></section>')
+    s = s.replace('{{NEA3}}', '' if en else karouzel(ap)).replace('{{FAQO:erotiseis}}', omades() if k == 'erotiseis' else '')
     s = re.sub(r'\{\{SEL:(\w+)\}\}', lambda m: ' selected' if m[1] == k else '', s)
     s = s.replace('{{COOK}}', '[[Αν το επιτρέψετε, το Google Analytics βάζει cookies για να μετρά ποιες σελίδες διαβάζονται. Χωρίς την άδειά σας δεν φορτώνει. <button class="k k2" type="button" data-cc-reset>Αλλαγή επιλογής</button>||If you allow it, Google Analytics sets cookies to count which pages are read. Without your permission it does not load. <button class="k k2" type="button" data-cc-reset>Change your choice</button>]]' if GA_ID else '[[Η ιστοσελίδα δεν χρησιμοποιεί cookies.||This website does not use cookies.]]')
     if k not in ('arxiki', 'x404'):
@@ -149,13 +156,13 @@ def selida(k, en, vh):
     al = ('en' in SEL[k]) if not en else True
     ge = url(k, not en, ap) if al and k != 'x404' else url('arxiki', not en, ap)
     ypo = lambda t, ks: f'<div class="ypo"><button type="button">{t}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.500l5 5 5-5"/></svg></button><div class="ypo-l">{"".join(li(y) for y in ks)}</div></div>'
-    nav = li('erga') + ypo('Services' if en else 'Υπηρεσίες', YPI) + ('' if en else ypo('Επαγγέλματα', EPAG)) + li('kostos') + ('' if en else ypo('Νέα', ('nea', *ARTHRA)).replace('>Νέα</a>', '>Όλα τα νέα</a>')) + li('technognosia') + li('etaireia') + f'<a class="k k1" href="{url("epikoinonia", en, ap)}">{"Contact" if en else "Επικοινωνία"}</a>'
+    nav = li('erga') + ypo('Services' if en else 'Υπηρεσίες', YPI) + ('' if en else ypo('Επαγγέλματα', EPAG)) + li('kostos') + ('' if en else ypo('Νέα', ('nea', *ARTHRA)).replace('>Νέα</a>', '>Όλα τα νέα</a>')) + ypo('Company' if en else 'Εταιρεία', ('etaireia', 'technognosia', 'erotiseis')) + f'<a class="k k1" href="{url("epikoinonia", en, ap)}">{"Contact" if en else "Επικοινωνία"}</a>'
     gm = lambda x, t, m: f'<a class="lang-btn" data-lang="{x}" href="{ge}" lang="{x}" hreflang="{x}" aria-label="{t}"><b>{t}</b><i>{m}</i></a>' if (x == 'en') != en else f'<span aria-current="true"><b>{t}</b><i>{m}</i></span>'
     glo = f'<div class="glo" role="group" aria-label="{"Language" if en else "Γλώσσα"}">{gm("el", "Ελληνικά", "ΕΛ")}{gm("en", "English", "EN")}</div>'
     fo = url('epikoinonia', en, ap)
     ft = lambda t, ks: f'<div><h2>{t}</h2><ul>' + ''.join(f'<li>{li(x)}</li>' for x in ks if x in AGK or not en or 'en' in SEL[x]) + '</ul></div>'
     foot = (f'<footer><div class="w"><div class="st"><a class="sima" href="{url("arxiki", en, ap)}" aria-label="Selidio">{LOGO("anoixto", a)}</a><p>[[Αθήνα, με εξυπηρέτηση πανελλαδικά και ΕΕ||Athens, serving Greece and the EU]]</p><a class="ins" href="{INSTA}" target="_blank" rel="me noopener">{INS}Instagram</a></div>'
-            + ft('[[Υπηρεσίες||Services]]', YPI) + ('' if en else ft('Επαγγέλματα', EPAG)) + ft('Selidio', ('erga', 'kostos', 'nea', 'technognosia', 'etaireia', 'aporrito')) + f'</div>{ypografi()}</footer>')
+            + ft('[[Υπηρεσίες||Services]]', YPI) + ('' if en else ft('Επαγγέλματα', EPAG)) + ft('Selidio', ('erga', 'kostos', 'nea', 'erotiseis', 'technognosia', 'etaireia', 'aporrito')) + f'</div>{ypografi()}</footer>')
     foot = '<div class="mbk" role="region" aria-label="[[Γρήγορη επικοινωνία||Quick contact]]">' + part('kk') + '</div>' + foot
     s = L(s.replace('{{vl}}', VL) + '\x00' + foot, en)
     s = s.replace('{{u:epikoinonia#}}', '#epikoinonia' if 'id="epikoinonia"' in s else fo)

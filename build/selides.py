@@ -49,6 +49,9 @@ SEL = {
   'en': ('en/about/', 'About Selidio: web design in Athens', 'Selidio builds websites for professionals and businesses. Based in Athens, with clients across Greece and abroad.', 'About us')},
  'technognosia': {'el': ('technognosia/', 'Τεχνογνωσία: κώδικας, ταχύτητα, προσβασιμότητα, SEO | Selidio', 'Οι τεχνολογίες και τα πρότυπα πίσω από τις ιστοσελίδες του Selidio: κώδικας από την αρχή, ταχύτητα, WCAG 2.2, δομημένα δεδομένα, προσωπικά δεδομένα.', 'Τεχνογνωσία'),
   'en': ('en/expertise/', 'Expertise: code, speed, accessibility, SEO | Selidio', 'The technology and standards behind Selidio websites: hand-written code, speed, WCAG 2.2, structured data and privacy.', 'Expertise')},
+ 'erotiseis': {
+  'el': ('erotiseis/', 'Συχνές ερωτήσεις για την κατασκευή ιστοσελίδας | Selidio', 'Απαντήσεις για το κόστος, τη φιλοξενία, τα κείμενα, τη διαχείριση, τα online ραντεβού, τη Google και την ανακατασκευή παλιάς ιστοσελίδας.', 'Ερωτήσεις'),
+  'en': ('en/questions/', 'Common questions about building a website | Selidio', 'Answers about cost, hosting, text, management, online booking, Google and the redesign of an old website, before you decide.', 'Questions')},
  'kostos': {'el': ('kostos-kataskevis-istoselidas/', 'Κόστος κατασκευής ιστοσελίδας και υπολογιστής τιμής | Selidio', 'Κόστος κατασκευής ιστοσελίδας: landing page 250 €, πλήρης ιστοσελίδα 450 €, online ραντεβού, διαχείριση, SEO. Υπολογιστής τιμής και δωρεάν φιλοξενία.', 'Τιμές'),
   'en': ('en/website-cost/', 'Website cost and price calculator | Selidio', 'Website cost: landing page €250, full website €450, online booking, management panel and SEO. Price calculator and free hosting.', 'Pricing')},
  'nea': {'el': ('nea/', 'Νέα για ιστοσελίδες, Google και ChatGPT | Selidio', 'Άρθρα για το υλικό μιας ιστοσελίδας, την εμφάνιση στη Google και την αναφορά μιας επιχείρησης στις απαντήσεις του ChatGPT.', 'Νέα')},
@@ -131,3 +134,12 @@ FAQ = {
   ('[[Πότε είναι η σωστή στιγμή;||When is the right time?]]', '[[Για νέα ιστοσελίδα, περίπου έναν μήνα μετά τη δημοσίευση, όταν υπάρχουν οι πρώτες μετρήσεις. Για παλιότερη, οποτεδήποτε.||For a new website, about a month after launch, once there are figures to work with. For an older one, at any time.]]')],
 }
 EPAG = ('dikigoroi', 'michanikoi', 'kommotiria', 'iatreia', 'psychologoi', 'symvouloi', 'sxoleia')
+
+# σελίδα «Ερωτήσεις»: ομάδες από τις ίδιες απαντήσεις, χωρίς δεύτερη διατύπωση
+_p = lambda k, *n: [FAQ[k][i] for i in n]
+OMAD = [('[[Κόστος||Cost]]', _p('arxiki', 0, 1) + _p('kostos', 0, 3)),
+ ('[[Κατασκευή||Building the website]]', _p('arxiki', 2, 3, 4, 5, 7, 11)),
+ ('[[Διαχείριση και ραντεβού||Management and booking]]', _p('arxiki', 6, 8) + _p('rantevou', 0, 1)),
+ ('[[Google και ChatGPT||Google and ChatGPT]]', _p('arxiki', 9) + _p('seo', 1, 0)),
+ ('[[Παλιά ιστοσελίδα||Existing website]]', _p('arxiki', 10) + _p('ananeosi', 0, 1, 2))]
+FAQ['erotiseis'] = [x for _, xs in OMAD for x in xs]
