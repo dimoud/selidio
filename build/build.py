@@ -88,7 +88,7 @@ def keim(k):
     s = (R/f"src/{SEL[k].get('src', k)}.html").read_text(); v = SEL[k].get('v')
     s = s.replace('{{K}}', k)
     if 'ar' in SEL[k]: z = ARTHRA[k]; s = s.replace('{{H}}', z['t']).replace('{{DTG}}', imer(z['dt'])).replace('{{DT}}', z['dt']).replace('{{COV}}', COV[k]).replace('{{EIS}}', arthro(z['s'])[0]).replace('{{SOMA}}', arthro(z['s'])[1])
-    if v: s = s.replace('{{H}}', v['H']).replace('{{LD}}', v['LD']).replace('{{DEZ}}', '{{ZI1:'+v['ER']+'}}').replace('{{DE}}', DE[k]).replace('{{ER}}', v['ER']).replace('{{LI}}', ''.join(f'<li><div>{x}<span>{y}</span></div></li>' for x, y in v['LI']))
+    if v: s = s.replace('{{H}}', v['H']).replace('{{LD}}', v['LD']).replace('{{DEZ}}', '{{ZI1:'+v['ER']+'}}').replace('{{DE}}', DE[k]).replace('{{ER}}', v['ER']).replace('w du">', 'w du li4">' if len(v['LI']) == 4 else 'w du">', 1).replace('{{LI}}', ''.join(f'<li><div>{x}<span>{y}</span></div></li>' for x, y in v['LI']))
     return s
 EIK = json.loads((R/'src/_eik.json').read_text())
 # επαγγέλματα: κλειδί σχεδίου, εικονίδιο γραμμής, κείμενο
