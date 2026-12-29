@@ -45,7 +45,9 @@ def par(k, a, m=1):   # παράθυρο υπολογιστή· η σελίδα 
     if k == 'iat': return f'<div class="zi-p">{MPB}<div class="zi-v">{IAT}</div></div>'
     return f'<div class="zi-p">{MPB}<div class="zi-v"><picture>' + (f'<source media="(max-width:700px)" srcset="{a}erga/{k}-kt.webp" {dia(k+"-kt")}>' if m else '') + f'<img src="{a}erga/{k}-t.webp" {dia(k+"-t")} loading="lazy" alt="[[Η ιστοσελίδα||The website]] {ERGA[k][0]}"></picture></div></div>'
 def kin(k, a): return '<div class="kn-p" aria-hidden="true"><div class="zi-v">' + (IATK if k == 'iat' else f'<img src="{a}erga/{k}-kt.webp" {dia(k+"-kt")} loading="lazy" alt="">') + '</div></div>'
-def deigma(k, a): return f'<li><a href="{ERGA[k][1]}" target="_blank" rel="noopener">{par(k, a)}</a></li>'
+def deigma(k, a):
+    if k == 'iat': return f'<li><div>{par(k, a)}</div></li>'
+    return f'<li><a href="{ERGA[k][1]}" target="_blank" rel="noopener">{par(k, a)}</a></li>'
 AGK = {'erga': 'erga', 'times': 'times', 'epikoinonia': 'epikoinonia'}   # ενότητες της αρχικής, όχι χωριστές σελίδες
 def sx(pros, apo):   # σχετική διεύθυνση από φάκελο σε φάκελο
     if apo is None: return '/' + pros
@@ -155,9 +157,9 @@ def selida(k, en, vh):
     li = lambda x: f'<a href="{url(x, en, ap)}"{Q if x==k else ""}>{L(ON[x], en) if x in ON else SEL[x]["en" if en else "el"][3]}</a>'
     al = ('en' in SEL[k]) if not en else True
     ge = url(k, not en, ap) if al and k != 'x404' else url('arxiki', not en, ap)
-    ypo = lambda t, ks: f'<div class="ypo"><button type="button">{t}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.500l5 5 5-5"/></svg></button><div class="ypo-l">{"".join(li(y) for y in ks)}</div></div>'
+    ypo = lambda t, ks: f'<div class="ypo"><button type="button" aria-expanded="false">{t}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.500l5 5 5-5"/></svg></button><div class="ypo-l">{"".join(li(y) for y in ks)}</div></div>'
     nav = li('erga') + ypo('Services' if en else 'Υπηρεσίες', YPI) + ('' if en else ypo('Επαγγέλματα', EPAG)) + li('kostos') + ('' if en else ypo('Νέα', ('nea', *ARTHRA)).replace('>Νέα</a>', '>Όλα τα νέα</a>')) + ypo('Company' if en else 'Εταιρεία', ('etaireia', 'technognosia', 'erotiseis')) + f'<a class="k k1" href="{url("epikoinonia", en, ap)}">{"Contact" if en else "Επικοινωνία"}</a>'
-    gm = lambda x, t, m: f'<a class="lang-btn" data-lang="{x}" href="{ge}" lang="{x}" hreflang="{x}" aria-label="{t}"><b>{t}</b><i>{m}</i></a>' if (x == 'en') != en else f'<span aria-current="true"><b>{t}</b><i>{m}</i></span>'
+    gm = lambda x, t, m: f'<a class="lang-btn" data-lang="{x}" href="{ge}" lang="{x}" hreflang="{x}" aria-label="{t}">{m}</a>' if (x == 'en') != en else f'<span aria-current="true" aria-label="{t}" role="img">{m}</span>'
     glo = f'<div class="glo" role="group" aria-label="{"Language" if en else "Γλώσσα"}">{gm("el", "Ελληνικά", "ΕΛ")}{gm("en", "English", "EN")}</div>'
     fo = url('epikoinonia', en, ap)
     ft = lambda t, ks: f'<div><h2>{t}</h2><ul>' + ''.join(f'<li>{li(x)}</li>' for x in ks if x in AGK or not en or 'en' in SEL[x]) + '</ul></div>'
@@ -185,7 +187,7 @@ def selida(k, en, vh):
 <script type="application/ld+json">{ld(k, en, tit, per, p, src)}</script></head><body>
 <a class="skip skip-link" href="#kyrio">{'Skip to content' if en else 'Μετάβαση στο περιεχόμενο'}</a>
 <header class="kef"><div class="w"><a class="sima" href="{url('arxiki', en, ap)}" aria-label="Selidio">{LOGO('anoixto', a)}</a>
-<button class="men" id="hamburger" type="button" aria-label="{'Menu' if en else 'Μενού'}" data-a="{'Menu' if en else 'Μενού'}" data-b="{'Close menu' if en else 'Κλείσιμο μενού'}" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h18"/><path d="M4 17h18"/></svg></button>
+<button class="men" id="hamburger" type="button" aria-label="{'Menu' if en else 'Μενού'}" data-a="{'Menu' if en else 'Μενού'}" data-b="{'Close menu' if en else 'Κλείσιμο μενού'}" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h20"/><path d="M3 13h20"/><path d="M3 20h20"/></svg></button>
 <nav id="navLinks" aria-label="{'Main menu' if en else 'Κύριο μενού'}">{nav}</nav>{glo}</div></header>
 <main id="kyrio">{main}</main>
 {foot}{cc}

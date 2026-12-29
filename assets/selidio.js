@@ -3,12 +3,15 @@
 'use strict';
 var d=document,rt=d.documentElement,red=matchMedia('(prefers-reduced-motion:reduce)').matches,$=function(s,r){return(r||d).querySelector(s)},$$=function(s,r){return[].slice.call((r||d).querySelectorAll(s))};
 rt.classList.add('is-ok');
-var m=$('.men'),n=$('.kef nav'),cl=function(o){n.classList.toggle('an2',o);m.setAttribute('aria-expanded',o);m.setAttribute('aria-label',m.dataset[o?'b':'a'])},op=function(){return n.classList.contains('an2')};
+var m=$('.men'),n=$('.kef nav'),sk=d.createElement('div'),yps=$$('.ypo',n),cl=function(o){n.classList.toggle('an2',o);sk.classList.toggle('an2',o);if(!o)yps.forEach(function(y){y.classList.remove('anm');y.firstChild.setAttribute('aria-expanded',false)});m.setAttribute('aria-expanded',o);m.setAttribute('aria-label',m.dataset[o?'b':'a'])},op=function(){return n.classList.contains('an2')};
+sk.className='skia';d.body.appendChild(sk);
+/* κινητό: τα υπομενού ανοίγουν με πάτημα, ένα κάθε φορά */
+yps.forEach(function(y){y.firstChild.addEventListener('click',function(){var a=!y.classList.contains('anm');yps.forEach(function(z){z.classList.toggle('anm',z===y&&a);z.firstChild.setAttribute('aria-expanded',z===y&&a)})})});
 m.onclick=function(){cl(!op())};
 d.addEventListener('click',function(e){if(op()&&!e.target.closest('.kef'))cl(false)});
-addEventListener('scroll',function(){if(op())cl(false)},{passive:true});
+var sy=0;addEventListener('scroll',function(){if(op()&&Math.abs(scrollY-sy)>12)cl(false);else if(!op())sy=scrollY},{passive:true});
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&op()){cl(false);m.focus()}});n.addEventListener('click',function(e){if(e.target.closest('a'))cl(false)});
-var tx0;n.addEventListener('touchstart',function(e){tx0=e.touches[0].clientX},{passive:true});n.addEventListener('touchend',function(e){if(Math.abs(e.changedTouches[0].clientX-tx0)>50)cl(false)});
+var tx0;d.addEventListener('touchstart',function(e){tx0=e.touches[0].clientX},{passive:true});d.addEventListener('touchend',function(e){if(op()&&Math.abs(e.changedTouches[0].clientX-tx0)>50)cl(false)});
 
 var io=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{rootMargin:'0px 0px -7% 0px'});
 $$('[data-r]').forEach(function(x){io.observe(x)});
@@ -66,6 +69,16 @@ var sc=$('.sc');if(sc){
   SX[j].forEach(function(b){tms.push(setTimeout(function(){if(b[1]){pig(b[1]);da.classList.add('o');da.classList.toggle('pa2',b[2]>0)}else da.classList.remove('o','pa2');if(b[2])sb(b[2])},b[0]))});
   tms.push(setTimeout(function(){dei((j+1)%3)},5600))};
  if(red)sb(4);else fan(sc,function(o){tms.forEach(clearTimeout);tms=[];if(o)dei(k)},.3)
+}
+
+/* online ραντεβού: μία κράτηση από την αρχή ως το ημερολόγιο, σε λούπα. [ms, στοιχείο δαχτύλου, πάτημα, κατάσταση b1..b8, οθόνη 1..4] */
+var bk=$('.bk');if(bk){
+ var bd=$('.da',bk),bt=[],bl=$$('.bm li'),BS=[[0,null,0,0,1],[900,'.t1',0],[1600,'.t1',1,1],[2200,null,0,0,2],[2900,'.t2',0],[3600,'.t2',1,3],[4400,'.t3',0],[5100,'.t3',1,4],[5800,null,0,0,3],[6200,null,0,5],[8000,'.t4',0],[8700,'.t4',1,6],[9100,null,0,7,4],[9700,null,0,8]],
+ bo=function(n){bk.dataset.b=n;bl.forEach(function(x,q){x.classList.toggle('on',q<n)})},bs=function(n){for(var q=1;q<9;q++)bk.classList.toggle('b'+q,q<=n)},
+ bf=function(s){var q=$(s,bk),x=q.offsetWidth*.84,y=q.offsetHeight*.7,e=q;while(e&&e!==bk){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}bd.style.transform='translate('+x+'px,'+y+'px)'},
+ br=function(){bt.forEach(clearTimeout);bk.classList.add('nk');bs(0);bo(1);bk.offsetWidth;bk.classList.remove('nk');
+  bt=BS.map(function(b){return setTimeout(function(){if(b[1])bf(b[1]);bd.classList.toggle('o',!!b[1]);bd.classList.toggle('pa2',!!b[2]);if(b[3])bs(b[3]);if(b[4])bo(b[4])},b[0])});bt.push(setTimeout(br,14200))};
+ if(red){bo(4);bs(8)}else{bo(1);fan(bk,function(o){bt.forEach(clearTimeout);if(o)br()},.3)}
 }
 
 /* στατιστικά: τίποτα δεν φορτώνει πριν από την αποδοχή */
