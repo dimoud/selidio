@@ -362,7 +362,7 @@ section.kx-e{padding:0 0 72px}.kx{grid-template-columns:repeat(3,minmax(0,1fr));
 .dx-w{grid-template-columns:minmax(0,1fr)!important;gap:34px!important}.dx-k{display:block!important;width:100%;text-align:center;max-width:none!important}.dx-k>*{margin-inline:auto!important;max-width:none!important;width:auto!important;text-align:center!important}.dx-k h2{text-align:center;justify-self:center}.dx-s{justify-self:center!important}
 /* κινητό: όλα μικρότερα και συμπτυγμένα (κανόνας 29/12/2026) */
 @media(max-width:700px){
- .he-k>div{width:min(56vw,218px)}.he-k>div:lang(en){width:min(52vw,204px)}section.e{padding:36px 0}.dg{padding:32px 0 36px}.ti{margin-bottom:16px}
+ .he-k>div{width:min(64.4vw,251px)}.he-k>div:lang(en){width:min(59.8vw,235px)}section.e{padding:36px 0}.dg{padding:32px 0 36px}.ti{margin-bottom:16px}
  .zi:not(.zi1) .zi-v{aspect-ratio:4/4.5}
  .yk4 .lk p{display:none}.yk4 li,.yk4 li.on{height:232px}.dx-k .l,.dx-k p{font-size:16px}
  footer li a{min-height:30px!important;padding-block:2px!important}footer .st p{font-size:14px}.fo textarea{height:88px!important}.yp-d{display:none}
